@@ -1,0 +1,150 @@
+% !TEX program = latexmk
+\documentclass[12pt,a4paper]{article}
+\IfFileExists{style/labstyle.sty}{\def\LabStyleDir{style/}}{%
+  \IfFileExists{../Shared/style/labstyle.sty}{\def\LabStyleDir{../Shared/style/}}{%
+    \def\LabStyleDir{../../../Templates/Shared/style/}}}
+\usepackage[prereport]{\LabStyleDir labstyle}
+\input{info}
+\newcommand{\sig}[1]{\lr{\ICFont #1}}
+\newfontfamily\ICFont{Latin Modern Mono}
+\newcommand{\ic}[1]{\lr{\ICFont #1}}
+\begin{document}
+\makecover
+\tableofcontents
+
+\section{هدف و صورت مسئله}
+هدف این آزمایش طراحی و پیاده‌سازی یک پشتهٔ سخت‌افزاری با ترتیب آخرین ورودی، اولین خروجی است. پشته از حافظه‌ای با ۱۶ کلمهٔ ۴ بیتی، شمارندهٔ بالا/پایین برای اشاره‌گر پشته، رجیستر خروجی \sig{MBR} و دو فلیپ‌فلاپ \sig{JK} برای پر و خالی بودن تشکیل می‌شود. سه کلید مستقل \sig{PUSH, POP, CLEAR} داریم. کنترل با کلیدهای \sig{T1} و \sig{T2} و مولد پالس انجام می‌شود~\cite{manual}.
+
+\section{تجهیزات و قطعات}
+\begin{itemize}[nosep]
+\item حافظهٔ ۱۶ کلمه‌ایِ چهار بیتی: شانزده رجیستر چهار بیتی، شامل ۶۴ فلیپ‌فلاپ نوع \sig{D} به‌همراه دیکودر آدرس و گیت‌های مسیر خواندن و نوشتن.
+\item یک شمارندهٔ چهار بیتیِ بالا و پایین برای اشاره‌گر \sig{SP} و یک لچ چهار بیتیِ خروجی \sig{MBR} لازم‌اند. چهار چراغ \sig{LED} برای نمایش خروجی آن.
+\item دو فلیپ‌فلاپ نوع \sig{JK} برای پرچم پر و خالی (\sig{Full, Empty})؛ سه کلید فرمان \sig{PUSH, POP, CLEAR} و دو کلید فاز \sig{T1} و \sig{T2} به‌همراه مولد پالس~\cite{manual}.
+\end{itemize}
+
+حافظهٔ فایل \lr{Logisim} از فلیپ‌فلاپ‌ها و گیت‌ها ساخته شده است. برای شمارنده و \sig{MBR} از قطعات آماده استفاده شده است؛ \sig{MBR} در مدل یک رجیسترِ دارای فعال‌ساز است.
+
+\section{دیاگرام بلوکی و قرارداد آدرس‌دهی}
+در این طرح، \sig{SP} آدرس محل بعدی برای نوشتن است. اولین داده در آدرس صفر نوشته می‌شود. در \sig{PUSH} آدرس نوشتن برابر مقدار \emph{قبل از لبهٔ کلاک} اشاره‌گر است؛ در \sig{POP} آدرس کلمهٔ بالای پشته یک واحد کمتر از مقدار فعلی اشاره‌گر است. محاسبهٔ آدرس پیمانهٔ ۱۶ است؛ پس وقتی پشته پر است و \sig{SP} صفر می‌شود، بالای پشته در آدرس ۱۵ است. صفر بودن \sig{SP} به‌تنهایی برای تشخیص وضعیت کافی نیست؛ پر و خالی بودن از دو فلیپ‌فلاپ مستقل خوانده می‌شود.
+
+\begin{figure}[H]\centering
+\begin{LTR}\centering
+\begin{tikzpicture}[scale=.80,transform shape,x=1.23cm,y=1cm,>=latex,box/.style={draw=accent,rounded corners=2pt,align=center,minimum width=2.3cm,minimum height=.85cm,fill=black!3,font=\small},a/.style={->,draw=accent,semithick},lab/.style={font=\footnotesize,fill=white,inner sep=2pt}]
+\node[box] (s) at (1.3,1.3) {SP counter};
+\node[box] (m) at (4.6,1.3) {Address select};
+\node[box] (r) at (7.9,1.3) {Register bank\\$16\times4$};
+\node[box] (b) at (11.2,1.3) {MBR};
+\node[box] (c) at (4.6,3.55) {Phase control};
+\node[box] (f) at (7.9,3.55) {Full / Empty};
+\draw[a] (s)--node[lab,above=2pt]{SP} (m);
+\draw[a] (m)--node[lab,above=2pt]{{\ICFont A[3:0]}} (r);
+\draw[a] (r)--node[lab,above=2pt]{{\ICFont Q[3:0]}} (b);
+\draw[a] (c)--(m); \draw[a] (c)--(f);
+\draw[a] (c.west)-|(s.north);
+\draw[a] (c.south east) to[out=-35,in=120] (r.north);
+\draw[a] (f.north) -- ++(0,.35) -| (c.north);
+\draw[a] (7.9,.05) node[below,font=\footnotesize]{{\ICFont DATA\_IN[3:0]}} -- (r.south);
+\draw[a] (b.south) -- (11.2,.05) node[below,font=\footnotesize]{{\ICFont LEDs D3--D0}};
+\end{tikzpicture}
+\end{LTR}
+\caption{دیاگرام بلوکی پشته، مسیر آدرس و مسیر داده}
+\end{figure}
+
+\section{زمان‌بندی عملیات و منطق کنترل}
+ابتدا کلاک را در صفر نگه می‌داریم و کلیدهای داده، فرمان و فاز را تنظیم می‌کنیم. سپس یک پالس کامل می‌دهیم. دستور کار عملیات \sig{PUSH} را با افزایش اشاره‌گر در \sig{T1} و نوشتن حافظه در \sig{T2} تعریف می‌کند. مدل \lr{Logisim} نوشتن را با آدرس پیش از افزایش اشاره‌گر در همان \sig{T1} انجام می‌دهد؛ تغییر داده در \sig{T2} اثری ندارد. هنگام اجرای \sig{POP} ثبات \sig{MBR} دادهٔ بالای پشته را در \sig{T1} نگه می‌دارد. فاز \sig{T2} وضعیت اشاره‌گر را پس از به‌روزرسانی بررسی می‌کند. مدار نوع فرمان پذیرفته‌شده را بین دو فاز نگه می‌دارد، بنابراین در \sig{T2} نیازی به نگه داشتن کلید \sig{PUSH} یا \sig{POP} نیست.
+
+\begin{table}[H]\centering
+\begin{tabular}{cll}
+\toprule
+فرمان & \sig{T1} & \sig{T2} \\ \midrule
+\sig{PUSH} & نوشتن داده، افزایش \sig{SP} و صفر شدن \sig{Empty} & یک شدن \sig{Full} در صورت صفر بودن \sig{SP} \\
+\sig{POP} & خواندن آدرس \sig{SP - 1} و کاهش \sig{SP} و صفر شدن \sig{Full} & یک شدن \sig{Empty} در صورت صفر بودن \sig{SP} \\
+\sig{CLEAR} & \multicolumn{2}{r}{صفر شدن \sig{SP} و \sig{Full} همراه با یک شدن \sig{Empty} و لغو فرمان نیمه‌تمام} \\
+\bottomrule
+\end{tabular}
+\caption{عملیات پشته و اثر هر فاز؛ \sig{CLEAR} مستقل از کلاک است.}
+\end{table}
+
+وقتی \sig{Full = 1} باشد نوشتن جدید، و وقتی \sig{Empty = 1} باشد برداشت جدید انجام نمی‌شود. فعال کردن هم‌زمان دو فرمان یا دو فاز نیز پذیرفته نمی‌شود. پالس اضافی \sig{T1} پیش از کامل شدن \sig{T2} اثری ندارد. \sig{CLEAR} داده‌های حافظه را پاک نمی‌کند؛ اشاره‌گر و پرچم‌ها تعیین می‌کنند کدام داده‌ها معتبرند. طبق دستور کار، \sig{MBR} نیز در \sig{CLEAR} تغییر نمی‌کند.
+
+\section{اتصالات و شبیه‌سازی در \lr{Logisim}}
+مالتی‌پلکسر، \sig{SP} را برای نوشتن و \sig{SP - 1} را برای خواندن انتخاب می‌کند. مسیر \sig{DATA\_IN} به ورودی حافظه و مسیر خروجی حافظه به \sig{MBR} متصل است. خواندن حافظه بدون کلاک انجام می‌شود و نوشتن آن به لبهٔ بالارونده وابسته است. در مدل، \sig{MBR} با رجیستر ۴ بیتی دارای ورودی فعال‌ساز پیاده شده است تا دادهٔ آدرس پایدار را در همان لبهٔ پذیرش \sig{POP} نگه دارد. در پیاده‌سازی با لچ، پنجرهٔ فعال‌سازی باید پیش از تغییر آدرس بسته شود. استفادهٔ مستقیم از یک پالس بلند برای لچ و شمارنده می‌تواند باعث ثبت کلمهٔ بعدی شود.
+
+
+\subsection{ساخت حافظه با رجیسترها}
+هر کلمه چهار فلیپ‌فلاپ نوع \sig{D} دارد. دیکودر چهاربه‌شانزده از آدرس مشترک، سیگنال‌های انتخاب \(s_0,\dots,s_{15}\) را می‌سازد؛ برای هر آدرس تنها یکی از آن‌ها یک است. برای کلمهٔ \(i\)، فعال‌ساز نوشتن \(w_i=\mathrm{WE}\,s_i\) است. همهٔ فلیپ‌فلاپ‌ها کلاک مشترک دارند؛ به‌جای قطع و وصل کردن کلاک، در ورودی هر فلیپ‌فلاپ دادهٔ جدید یا مقدار قبلی انتخاب می‌شود:
+\[
+D_{i,j}=w_i\,\mathrm{DATA}_{j}+\overline{w_i}\,Q_{i,j}
+\qquad (0\leq i<16,\quad 0\leq j<4).
+\]
+بنابراین فقط کلمهٔ انتخاب‌شده در لبهٔ بالارونده عوض می‌شود. برای خواندن، در هر ستون بیت، خروجی هر کلمه با سیگنال انتخاب آن گیت می‌شود و خروجی ۱۶ مسیر با \lr{OR} ترکیب می‌شود:
+\[
+R_j=\bigvee_{i=0}^{15}(s_i\land Q_{i,j}).
+\]
+خروجی خواندن پس از پایداری آدرس به \sig{MBR} می‌رسد. حافظه با \sig{CLEAR} پاک نمی‌شود؛ فقط نشانگرها اعتبار داده‌ها را مشخص می‌کنند.
+
+\begin{figure}[H]\centering
+\begin{LTR}\centering
+\begin{tikzpicture}[>=latex,box/.style={draw=accent,rounded corners=2pt,align=center,minimum height=.86cm,fill=black!3,font=\small},a/.style={->,draw=accent,semithick}]
+\node[box] (d) at (0,0) {4-to-16 decoder};
+\node[box] (w) at (4.5,0) {16 word selects\\$w_i=\mathrm{WE}\land s_i$};
+\node[box] (q) at (4.5,-2) {16 words\\4 D flip-flops per word};
+\node[box] (o) at (9,-2) {4 gated OR trees\\one per bit};
+\draw[a] (d)--node[above]{$s_i$}(w);
+\draw[a] (w)--node[right]{$w_i$}(q);
+\draw[a] (q)--node[above]{$Q_{i,j}$}(o);
+\draw[a] (.95,0) -- (.95,1.35) -- node[above]{$s_i$} (9,1.35) -- (o.north);
+\draw[a] (4.5,.6) node[above]{$\mathrm{WE}$} -- (w.north);
+\draw[a] (4.5,-3.1) node[below]{Data and common clock} --(q.south);
+\draw[a] (o.east)--++(.9,0) node[right]{MBR};
+\end{tikzpicture}
+\end{LTR}
+\caption{طرح مفهومی حافظهٔ رجیستری؛ این شکل تصویر مدار واقعی \lr{Logisim} نیست.}
+\end{figure}
+
+\section{آزمون‌های پیش‌بینی‌شده}
+از ابزار \lr{Poke} استفاده می‌کنیم: ابتدا \sig{CLK = 0} و سپس \sig{CLEAR = 1} را تنظیم می‌کنیم و در پایان \sig{CLEAR = 0} را قرار می‌دهیم. برای هر فرمان یک پالس کامل با \sig{T1 = 1} و \sig{T2 = 0} و سپس یک پالس کامل با \sig{T1 = 0} و \sig{T2 = 1} می‌دهیم. نتیجه را پس از پایان فاز دوم می‌خوانیم.
+
+\begin{table}[H]\centering
+\begin{tabular}{lcccl}
+\toprule
+عملیات & \sig{SP} & \sig{Full} & \sig{Empty} & \sig{MBR} \\ \midrule
+\sig{CLEAR} & \sig{0} & ۰ & ۱ & بدون تغییر \\
+\sig{PUSH A} & \sig{1} & ۰ & ۰ & بدون تغییر \\
+\sig{PUSH 5} & \sig{2} & ۰ & ۰ & بدون تغییر \\
+\sig{POP} & \sig{1} & ۰ & ۰ & \sig{5} \\
+\sig{POP} & \sig{0} & ۰ & ۱ & \sig{A} \\
+برداشت اضافی & \sig{0} & ۰ & ۱ & \sig{A} \\
+۱۶ نوشتن پس از پاک‌سازی & \sig{0} & ۱ & ۰ & بدون تغییر \\
+نوشتن اضافی & \sig{0} & ۱ & ۰ & بدون تغییر \\
+یک برداشت از پشتهٔ پر & \sig{F} & ۰ & ۰ & آخرین دادهٔ نوشته‌شده \\
+\bottomrule
+\end{tabular}
+\caption{مقادیر مورد انتظار برای آزمون ترتیب برداشت و حالت‌های مرزی.}
+\end{table}
+
+
+\clearpage
+\section{نماهای مدار در \lr{Logisim}}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/logisim-flipflop-main.png}
+\caption{نمای اصلی فایل \lr{Logisim} که مسیر داده، شمارنده، ثبات \sig{MBR} و زیرمدار حافظه را یک‌جا نشان می‌دهد. رنگ وضعیت سیم‌ها غیرفعال است.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.60\linewidth]{figures/logisim-Word4.png}
+\caption{نمای زیرمدار \sig{Word4} در نرم‌افزار \lr{Logisim} که چهار سلول یک‌بیتی یک کلمه را نشان می‌دهد.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.84\linewidth]{figures/logisim-BitCell.png}
+\caption{نمای زیرمدار \sig{BitCell} در نرم‌افزار \lr{Logisim} که گیت‌های ورودی آن دادهٔ جدید یا مقدار قبلی را به فلیپ‌فلاپ \sig{D} می‌رسانند.}
+\end{figure}
+
+\section{جمع‌بندی}
+این طرح از هر ۱۶ خانهٔ حافظه استفاده می‌کند و دو حالت پر و خالی را حتی زمانی که اشاره‌گر صفر است، از هم جدا می‌کند. در آزمایش روی برد، ابتدا تک‌پالسی بودن کلاک و پایداری آدرس و داده بررسی می‌شود؛ بعد از آن، ترتیب برداشت، رفتار پشتهٔ پر و خالی و کارکرد کلید پاک‌سازی آزموده می‌شود.
+
+\begin{thebibliography}{9}
+\bibitem{manual} هایده متولی، بازنگری حسین اسدی، \emph{دستور کار آزمایشگاه مدار منطقی}، دانشکدهٔ مهندسی کامپیوتر دانشگاه صنعتی شریف، پاییز ۱۳۸۸، صص. ۲۲–۲۳.
+\end{thebibliography}
+\end{document}
+
+
