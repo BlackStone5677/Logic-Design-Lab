@@ -1,0 +1,247 @@
+% !TEX program = latexmk
+% !TEX options = "%DOC%"
+% (the two lines above make VS Code build with XeLaTeX; temporary files go to build/)
+% =====================================================================
+%  گزارش کار آزمایش ۵ — شمارنده‌ها
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\IfFileExists{style/labstyle.sty}{\def\LabStyleDir{style/}}{%
+  \IfFileExists{../Shared/style/labstyle.sty}{\def\LabStyleDir{../Shared/style/}}{%
+    \def\LabStyleDir{../../../Templates/Shared/style/}}}
+\usepackage[report]{\LabStyleDir labstyle}
+\input{info}
+\newcommand{\X}{\textcolor{red}{\textbf{؟}}}
+
+\begin{document}
+\makecover
+\tableofcontents
+
+% =====================================================================
+\section*{چکیده}
+\addcontentsline{toc}{section}{چکیده}
+\begin{abstractbox}
+در این آزمایش یک شمارنده‌ی ریپل چهاربیتی بالا/پایین با فلیپ‌فلاپ \lr{JK} ساخته شد و بعد قابلیت مقداردهی موازی به آن اضافه شد. شمارنده در هر
+دو جهت درست شمرد و بارگذاری عدد \lr{1010} و ادامه‌ی شمارش از آن هم درست انجام شد. شمارنده‌ی \lr{BCD} پیمانه‌ی ۶۴ در جلسه‌ی تکمیلی روی برد بسته شد و خروجی آن روی دو نمایشگر هفت‌قطعه‌ای دیده شد. نتیجه‌های گذارهای مرزی این بخش و شمارش بخش ت از شبیه‌سازی \lr{Proteus} به دست آمدند.
+\end{abstractbox}
+
+% =====================================================================
+\section{مقدمه}
+\subsection{هدف آزمایش}
+ساخت شمارنده‌های آسنکرون و سنکرون با فلیپ‌فلاپ و با تراشه‌ی شمارنده~\cite{manual}.
+
+\subsection{مبانی نظری}
+\textbf{شمارنده‌ی ریپل.} در شمارنده‌ی ریپل فقط فلیپ‌فلاپ اول کلاک اصلی را می‌گیرد و کلاک هر فلیپ‌فلاپ از خروجی فلیپ‌فلاپ قبلی می‌آید.
+با $J=K=1$ هر فلیپ‌فلاپ با هر لبه‌ی پایین‌رونده‌ی کلاکش عوض می‌شود. اگر کلاک بعدی از $Q$ گرفته شود شمارش رو به بالا و اگر از
+$\overline{Q}$ گرفته شود رو به پایین است. با دو کلید \lr{\texttt{UP}} و \lr{\texttt{DOWN}} یکی از این دو انتخاب می‌شود:
+\[
+\mathrm{CLK}_{i+1}=Q_i\cdot\mathrm{UP}+\overline{Q_i}\cdot\mathrm{DOWN}
+\]
+
+\textbf{مقداردهی موازی.} ورودی‌های \lr{\texttt{PRE}} و \lr{\texttt{CLR}} فلیپ‌فلاپ (فعال‌پایین) بدون کلاک خروجی را ۱ یا ۰ می‌کنند. با دو گیت \lr{NAND} برای
+هر بیت، وقتی \lr{\texttt{LOAD=1}} است هر فلیپ‌فلاپ مقدار کلید $D_i$ خودش را می‌گیرد و وقتی \lr{\texttt{LOAD=0}} است مدار مثل قبل می‌شمارد.
+
+% =====================================================================
+\section{وسایل و قطعات}
+\begin{table}[H]\centering
+\begin{tabular}{@{}rl@{}}
+\toprule
+وسیله یا قطعه & کاربرد \\ \midrule
+تراشه‌ی \lr{\texttt{7476}} (دو عدد) & چهار فلیپ‌فلاپ \lr{JK}~\cite{ds-7476} \\
+تراشه‌های \lr{\texttt{7408}} و \lr{\texttt{7432}} & انتخاب جهت شمارش \\
+تراشه‌ی \lr{\texttt{7400}} (دو عدد) & مقداردهی موازی (بخش ب) \\
+تراشه‌های \lr{\texttt{74192}} و \lr{\texttt{7447}} (از هرکدام دو عدد) & شمارنده و دیکودر نمایشگر (بخش پ) \\
+تراشه‌های \lr{\texttt{7411}} و \lr{\texttt{7404}} و دو نمایشگر آند مشترک & تشخیص مرزهای شمارش و نمایش دو رقم (بخش پ) \\
+برد آزمایشگاه دیجیتال & منبع \SI{5}{\volt}، کلیدها، کلید پالس و \lr{LED}ها \\ \bottomrule
+\end{tabular}
+\caption{وسایل و قطعات}\label{tab:parts}
+\end{table}
+در عکس‌های بخش‌های الف و ب، چهار \lr{LED} سمت راست خروجی شمارنده‌اند: راست‌ترین \lr{LED} بیت کم‌ارزش $Q_A$ است و عدد به ترتیب $Q_DQ_CQ_BQ_A$ نوشته
+می‌شود.
+
+% =====================================================================
+\section{بخش الف: شمارنده‌ی بالا/پایین}
+\begin{task}
+«با استفاده از ۴ عدد \lr{\texttt{JKFF}} (تراشه‌های \lr{\texttt{7476}} یا \lr{\texttt{7478}} یا \lr{\texttt{74107}} و یا \lr{\texttt{74109}}) شمارنده شکل (۲) را که شمارنده‌ای با قابلیت
+شمارش رو به پایین است، بسازید.»
+\end{task}
+
+\subsection{روش}
+مدار مطابق شکل ۳ و جدول ۳ پیش‌گزارش بسته شد (شکل~\ref{fig:a-board}). کلاک از کلید پالس برد داده شد. ابتدا با \lr{\texttt{UP=1}} و
+\lr{\texttt{DOWN=0}} چند کلاک داده شد و بعد جهت عوض شد و با \lr{\texttt{DOWN=1}} شمارش ادامه پیدا کرد. بعد از هر کلاک از \lr{LED}ها عکس گرفته شد.
+
+\fig[.62\linewidth]{a-board.jpg}{\src{عکس} مدار بخش الف روی برد آزمایشگاه}{fig:a-board}
+
+\subsection{نتایج}
+\fig[\linewidth]{a-up.jpg}{\src{عکس} شمارش رو به بالا؛ بالای هر عکس شماره‌ی کلاک و $Q_DQ_CQ_BQ_A$ آمده است}{fig:a-up}
+\fig[\linewidth]{a-down.jpg}{\src{عکس} شمارش رو به پایین بعد از تغییر جهت}{fig:a-down}
+
+\begin{table}[H]\centering
+\begin{latin}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Mode & Clock & Expected ($Q_D Q_C Q_B Q_A$) & Observed \\ \midrule
+\texttt{UP}   & 1 & 0010 & 0010 \\
+\texttt{UP}   & 2 & 0011 & 0011 \\
+\texttt{UP}   & 3 & 0100 & 0100 \\
+\texttt{UP}   & 4 & 0101 & 0101 \\ \midrule
+\texttt{DOWN} & 1 & 1001 & 1001 \\
+\texttt{DOWN} & 2 & 1000 & 1000 \\ \bottomrule
+\end{tabular}
+\end{latin}
+\caption{حالت‌های دیده‌شده در بخش الف}\label{tab:a}
+\end{table}
+
+\subsection{تحلیل}
+در حالت \lr{\texttt{UP}} عدد با هر کلاک یکی زیاد شد و در گذر از \lr{0011} به \lr{0100} سه بیت در پی یکدیگر تغییر کردند؛ یعنی تغییر $Q_A$ از ۱ به ۰ کلاک
+فلیپ‌فلاپ بعدی را درست ساخته است. در حالت \lr{\texttt{DOWN}} عدد با هر کلاک یکی کم شد. پس گیت‌های \lr{AND-OR} کلاک هر فلیپ‌فلاپ را بسته به
+جهت از $Q$ یا $\overline{Q}$ قبلی می‌گیرند. همان‌طور که در پیش‌گزارش آمده بود، تغییر جهت بدون کلاک ممکن است چند بیت را عوض کند؛ برای
+همین عدد اول بعد از تغییر جهت (\lr{1001}) ادامه‌ی مستقیم عدد قبلی نیست و شمارش رو به پایین از همان‌جا بررسی شد.
+
+% =====================================================================
+\section{بخش ب: مقداردهی موازی}
+\begin{task}
+«با تغییر مناسب مدار، شمارنده‌ای با قابلیت مقداردهی موازی طراحی کنید و طرح را ضمیمه گزارش خود نمایید.»
+\end{task}
+
+\subsection{روش}
+پایه‌های \lr{\texttt{PRE}} و \lr{\texttt{CLR}} هر دو \lr{\texttt{7476}} از \SI{5}{\volt} جدا و به دو گیت \lr{NAND} وصل شد (جدول ۶ پیش‌گزارش، شکل~\ref{fig:b-board}).
+کلیدهای $D_DD_CD_BD_A$ روی \lr{1010} گذاشته شد و \lr{\texttt{LOAD}} یک شد. بعد \lr{\texttt{LOAD}} صفر شد و با \lr{\texttt{UP=1}} یک کلاک داده شد.
+
+
+\subsection{نتایج}
+\fig[\linewidth]{b-load.jpg}{\src{عکس} چپ: بعد از \lr{\texttt{LOAD=1}} با $D=1010$؛ راست: بعد از \lr{\texttt{LOAD=0}} و یک کلاک رو به بالا}{fig:b-load}
+
+\fig[.5\linewidth]{b-board.jpg}{\src{عکس} مدار بخش ب؛ شمارنده‌ی بخش الف به‌همراه گیت‌های \lr{NAND} مقداردهی}{fig:b-board}
+
+\subsection{تحلیل}
+با \lr{\texttt{LOAD=1}} و بدون کلاک خروجی همان \lr{1010} کلیدها شد، پس هر بیت با \lr{\texttt{PRE}} یا \lr{\texttt{CLR}} درست مقدار گرفت. بعد از صفر کردن
+\lr{\texttt{LOAD}} و یک کلاک عدد \lr{1011} شد، یعنی شمارنده از عدد بارشده ادامه داد و مقداردهی در کار عادی مدار اثری ندارد.
+
+% =====================================================================
+\section{بخش پ: شمارنده‌ی \lr{BCD} پیمانه‌ی ۶۴}
+\begin{task}
+«تراشه‌های \lr{\texttt{74107}} و \lr{\texttt{74109}} شمارنده‌های \lr{BCD} با قابلیت شمارش رو به بالا و رو به پایین و مقداردهی اولیه هستند. ... شمارنده \lr{BCD}
+مود ۶۴ (۰ تا ۶۳) بسازید.»
+\end{task}
+
+\subsection{روش}
+یکان ($U_2$) و دهگان ($U_1$) دو \lr{\texttt{74192}}~\cite{ds-74192} هستند که پشت هم بسته شده‌اند: کلاک فقط به یکان می‌رسد (پایه‌ی ۵ برای شمارش بالا و پایه‌ی ۴ برای
+شمارش پایین) و \lr{\texttt{CO}} و \lr{\texttt{BO}} یکان به \lr{\texttt{UP}} و \lr{\texttt{DOWN}} دهگان می‌روند. خروجی هر \lr{\texttt{74192}} به یک \lr{\texttt{7447}} و از آنجا به یک نمایشگر
+آند مشترک می‌رود (سیم‌بندی کامل در بخش «اتصال دیکودر \lr{\texttt{7447}} و نمایشگرها» پیش‌گزارش).
+\begin{itemize}
+  \item \textbf{شمارش بالا:} بعد از ۶۳ باید ۰۰ بیاید. عدد ۶۴ یعنی دهگان ۶ ($Q_C=Q_B=1$) و یکان ۴ ($Q_C=1$)؛ با یک \lr{AND} سه‌ورودی (\lr{\texttt{7411}})
+        \lr{\texttt{CLR}} هر دو شمارنده فعال می‌شود: $\mathrm{CLR}=Q_C^{(\text{tens})}Q_B^{(\text{tens})}Q_C^{(\text{units})}$.
+  \item \textbf{شمارش پایین:} بعد از ۰۰ شمارنده‌ها ۹۹ می‌شوند. عدد ۹ دهگان ($Q_D=1$) با یک \lr{NOT} (\lr{\texttt{7404}}) \lr{\texttt{LOAD}} هر دو را فعال
+        می‌کند و ورودی‌های موازی که روی ۶۳ بسته شده‌اند بار می‌شوند.
+\end{itemize}
+مونتاژ شمارنده و مدار نمایش در جلسه‌ی تکمیلی روی برد انجام شد. شکل~\ref{fig:p-board} سیم‌کشی برد و شکل~\ref{fig:p-display} وضعیت‌های مختلف دو نمایشگر را نشان می‌دهد.
+
+\subsection{نتایج}
+در عکس‌های روشن، تغییر رقم‌ها روی نمایشگر دیده می‌شود. برای نمونه، در دو نمای اول شکل~\ref{fig:p-display} رقم سمت چپ ۷ است و رقم سمت راست در دو وضعیت ۰ و ۲ دیده می‌شود. عکس‌ها نمونه‌هایی از مقدار نمایشگرند. ترتیب پالس‌ها و گذارهای مرزی در جدول~\ref{tab:p} از شبیه‌سازی آمده‌اند.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.53\linewidth,trim=760bp 348bp 180bp 526bp,clip]{p-bcd-breadboard.png}
+\caption{نمای کلی بخش شمارنده و نمایشگرها روی برد}\label{fig:p-board}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{subfigure}[b]{.475\linewidth}\centering
+\includegraphics[width=\linewidth,trim=360bp 618bp 790bp 899bp,clip]{p-bcd-display.png}
+\caption{}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{.475\linewidth}\centering
+\includegraphics[width=\linewidth,trim=580bp 623bp 830bp 955bp,clip]{p-bcd-state-03.png}
+\caption{}
+\end{subfigure}\par\smallskip
+\begin{subfigure}[b]{.475\linewidth}\centering
+\includegraphics[width=\linewidth,trim=785bp 638bp 640bp 956bp,clip]{p-bcd-state-01.png}
+\caption{}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{.475\linewidth}\centering
+\includegraphics[width=\linewidth,trim=630bp 628bp 760bp 949bp,clip]{p-bcd-state-02.png}
+\caption{}
+\end{subfigure}\par\smallskip
+\begin{subfigure}[b]{.475\linewidth}\centering
+\includegraphics[width=\linewidth,trim=619bp 608bp 781bp 976bp,clip]{p-bcd-state-05.png}
+\caption{}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{.475\linewidth}\centering
+\includegraphics[width=\linewidth,trim=294bp 182bp 270bp 293bp,clip]{p-bcd-state-04.png}
+\caption{}
+\end{subfigure}
+\caption{شش نمای نزدیک از رقم‌های شمارنده در جلسه‌ی تکمیلی}\label{fig:p-display}
+\end{figure}
+
+\fig[.95\linewidth]{p-proteus.pdf}{\src{Proteus} شمارنده‌ی \lr{BCD} پیمانه‌ی ۶۴ در حال نمایش عدد ۶۳ (در شبیه‌سازی نمایشگر \lr{7SEG-BCD} دیکودر را در خودش دارد و جای \lr{\texttt{7447}} است)}{fig:p-proteus}
+
+\begin{table}[H]\centering
+\begin{latin}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Mode & Before & After one clock & Observed (simulation) \\ \midrule
+\texttt{UP}   & 08 & 09 & 09 \\
+\texttt{UP}   & 09 & 10 & 10 \\
+\texttt{UP}   & 63 & 00 & 00 \\ \midrule
+\texttt{DOWN} & 10 & 09 & 09 \\
+\texttt{DOWN} & 00 & 63 & 63 \\ \bottomrule
+\end{tabular}
+\end{latin}
+\caption{حالت‌های مهم شمارنده‌ی \lr{BCD} پیمانه‌ی ۶۴}\label{tab:p}
+\end{table}
+
+\subsection{تحلیل}
+در شبیه‌سازی، یکان بعد از ۹ صفر شد و با \lr{\texttt{CO}} یکی به دهگان اضافه کرد، پس اتصال پشت‌سرهم درست است. در شمارش بالا عدد ۶۴ فقط یک لحظه ساخته شد و
+\lr{\texttt{CLR}} آسنکرون آن را فوراً به ۰۰ برد؛ برای همین روی نمایشگر بعد از ۶۳ مستقیم ۰۰ دیده شد. در شمارش پایین ۹۹ هم فقط یک لحظه ساخته شد
+و \lr{\texttt{LOAD}} عدد ۶۳ را بار کرد. در نتیجه، در شبیه‌سازی ۶۴ و ۹۹ دو وضعیت گذرای مدارند و نمایش پس از پایدار شدن به ترتیب ۰۰ و ۶۳ است. در عکس‌های عملی، مشاهده‌ی اعداد ۷۰ و ۷۲ خارج از بازه‌ی ۰۰ تا ۶۳ است و عملکرد درست مرزها روی برد تأیید نشده است.
+
+% =====================================================================
+\section{بخش ت: شمارنده‌ی سنکرون سه‌تایی}
+\begin{task}
+«با استفاده از سه عدد \lr{\texttt{JKFF}} شمارنده سنکرونی طرح کنید که دارای یک ورودی \lr{\texttt{X}} باشد که این ورودی جهت شمارش رو به بالا (\lr{\texttt{X=1}}) و شمارش
+رو به پایین (\lr{\texttt{X=0}}) را تعیین کند. این شمارنده باید اعداد صفر تا ۷ را سه تا سه تا بشمارد.»
+\end{task}
+
+\subsection{روش}
+از سه فلیپ‌فلاپ \lr{JK} با کلاک مشترک استفاده شد که هر کدام به شکل \lr{\texttt{T}} بسته شده‌اند ($J=K=T$). جدول حالت در پیش‌گزارش آمده است و از
+آن معادله‌ها به دست آمد:
+\[
+T_0=1 \qquad T_1=X\oplus Q_0 \qquad T_2=\overline{(X\oplus Q_1)(X\oplus Q_0)}
+\]
+نتایج زیر از شبیه‌سازی \lr{Proteus} است و برای این بخش نتیجه‌ی عملی ثبت نشده است.
+
+\subsection{نتایج}
+\fig[.84\linewidth]{t-proteus.pdf}{\src{Proteus} شمارنده‌ی سنکرون با \lr{\texttt{X=1}}، بعد از سه کلاک از صفر: $Q_2Q_1Q_0=001$}{fig:t-proteus}
+
+\begin{table}[H]\centering
+\begin{latin}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Clock & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\ \midrule
+$X=1$ & 0 & 3 & 6 & 1 & 4 & 7 & 2 & 5 & 0 \\
+$X=0$ & 0 & 5 & 2 & 7 & 4 & 1 & 6 & 3 & 0 \\ \bottomrule
+\end{tabular}
+\end{latin}
+\caption{عدد $Q_2Q_1Q_0$ بعد از هر کلاک در شبیه‌سازی}\label{tab:t}
+\end{table}
+
+\subsection{تحلیل}
+در هر دو جهت اختلاف دو عدد پشت سر هم ۳ بود (به پیمانه‌ی ۸) و شمارنده بعد از هشت کلاک همه‌ی عددهای ۰ تا ۷ را یک بار دید و به صفر برگشت؛
+یعنی معادله‌های \lr{\texttt{T}} درست‌اند. چون همه‌ی فلیپ‌فلاپ‌ها کلاک مشترک دارند، برخلاف بخش الف همه‌ی فلیپ‌فلاپ‌ها با یک لبه‌ی مشترک فعال می‌شوند و تأخیر انباشته‌ی شمارنده‌ی ریپل وجود ندارد؛ اختلاف کوچک تأخیر انتشار فلیپ‌فلاپ‌ها همچنان ممکن است.
+
+% =====================================================================
+\section{نتیجه‌گیری}
+شمارنده‌ی ریپل با چهار فلیپ‌فلاپ \lr{JK} در هر دو جهت درست شمرد و با اضافه کردن دو گیت \lr{NAND} برای هر بیت، بارگذاری موازی بدون
+نیاز به کلاک انجام شد و شمارش از عدد بارشده ادامه پیدا کرد. شمارنده‌ی \lr{BCD} در جلسه‌ی تکمیلی روی برد بسته شد و دو نمایشگر آن روشن شدند. در شبیه‌سازی، دو \lr{\texttt{74192}} پشت هم با یک \lr{AND} و یک \lr{NOT} از ۰۰ تا ۶۳ در هر دو جهت شمردند و شمارنده‌ی سنکرون با
+سه فلیپ‌فلاپ \lr{JK} عددهای ۰ تا ۷ را سه‌تاسه‌تا در هر دو جهت شمرد.
+
+% =====================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{مراجع}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{manual} دستور کار آزمایشگاه مدار منطقی، دانشکده‌ی مهندسی کامپیوتر، دانشگاه صنعتی شریف، پاییز ۱۳۸۸.
+\bibitem{ds-74192} \lr{Texas Instruments, \textit{SN74192, SN74193 Synchronous 4-Bit Up/Down Counters}, Catalog SDLS074.}
+\bibitem{ds-7476} \lr{Texas Instruments, \textit{SN5476, SN54LS76A, SN7476, SN74LS76A Dual J-K Flip-Flops with Preset and Clear}, Catalog SDLS121.}
+\end{thebibliography}
+
+\input{\LabStyleDir checklist-report}
+\end{document}
+
