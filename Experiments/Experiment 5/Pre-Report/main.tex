@@ -1,0 +1,318 @@
+% !TEX program = latexmk
+% !TEX options = "%DOC%"
+% (the two lines above make VS Code build with XeLaTeX; temporary files go to build/)
+% =====================================================================
+%  پیش‌گزارش آزمایش ۵ — شمارنده‌ها
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\IfFileExists{style/labstyle.sty}{\def\LabStyleDir{style/}}{%
+  \IfFileExists{../Shared/style/labstyle.sty}{\def\LabStyleDir{../Shared/style/}}{%
+    \def\LabStyleDir{../../../Templates/Shared/style/}}}
+\usepackage[prereport]{\LabStyleDir labstyle}
+\input{info}
+
+\begin{document}
+\makecover
+\tableofcontents
+
+% =====================================================================
+\section{هدف آزمایش}
+ساخت شمارنده‌ی دودویی با فلیپ‌فلاپ \lr{JK}، اضافه کردن شمارش رو به پایین و مقداردهی موازی به آن، ساخت شمارنده‌ی \lr{BCD} با تراشه‌ی
+آماده و طراحی یک شمارنده‌ی سنکرون~\cite{manual}.
+
+% =====================================================================
+\section{مبانی نظری}
+\textbf{شمارنده‌ی آسنکرون.} در فلیپ‌فلاپ \lr{JK} با \lr{\texttt{J}=\texttt{K=1}} خروجی با هر لبه‌ی کلاک عوض می‌شود. فلیپ‌فلاپ‌های \lr{\texttt{7476}} با لبه‌ی
+پایین‌رونده کار می‌کنند~\cite{ds-7476}. اگر کلاک هر فلیپ‌فلاپ از \lr{\texttt{Q}} فلیپ‌فلاپ قبلی بیاید، هر بیت وقتی عوض می‌شود که بیت قبلی از یک به
+صفر برود و مدار رو به بالا می‌شمارد (شکل~\ref{fig:man-cnt1}). اگر کلاک از \lr{\texttt{Q}'} بیاید، بیت بعدی وقتی عوض می‌شود که بیت قبلی از صفر
+به یک برود و مدار رو به پایین می‌شمارد. چون هر فلیپ‌فلاپ بعد از قبلی عوض می‌شود، خروجی‌ها کمی پشت سر هم تغییر می‌کنند.
+
+\textbf{شمارنده‌ی سنکرون.} همه‌ی فلیپ‌فلاپ‌ها یک کلاک مشترک دارند و مدار ترکیبی جلوی \lr{\texttt{J}} و \lr{\texttt{K}} تعیین می‌کند کدام بیت در کلاک
+بعدی عوض شود. اگر \lr{\texttt{J}=\texttt{K}=\texttt{T}} باشد، فلیپ‌فلاپ با \lr{\texttt{T=1}} عوض می‌شود و با \lr{\texttt{T=0}} ثابت می‌ماند.
+
+\fig[.75\linewidth]{man-cnt1.pdf}{\src{دستور کار} شمارنده‌ی آسنکرون با فلیپ‌فلاپ \lr{JK} (شکل ۱ دستور کار)}{fig:man-cnt1}
+
+% =====================================================================
+\section{تراشه‌ها و قطعات}
+\begin{table}[H]\centering
+\begin{tabular}{@{}rcl@{}}
+\toprule
+قطعه & تعداد & کاربرد \\ \midrule
+تراشه‌ی \lr{\texttt{7476}} (دو فلیپ‌فلاپ \lr{JK} با \lr{\texttt{PRE}} و \lr{\texttt{CLR}}) & ۲ & فلیپ‌فلاپ‌های بخش‌های الف، ب و ت \\
+تراشه‌ی \lr{\texttt{7408}} (\lr{AND}) و \lr{\texttt{7432}} (\lr{OR}) & ۲ و ۱ & ساخت کلاک فلیپ‌فلاپ‌ها در شکل ۲ \\
+تراشه‌ی \lr{\texttt{7400}} (\lr{NAND}) & ۲ & مقداردهی موازی (بخش ب) و بخش ت \\
+تراشه‌ی \lr{\texttt{74192}} (شمارنده‌ی دهدهی بالا/پایین) & ۲ & شمارنده‌ی \lr{BCD} (بخش پ) \\
+تراشه‌ی \lr{\texttt{7411}} (\lr{AND} سه‌ورودی) و \lr{\texttt{7404}} & ۱ و ۱ & برگشت به صفر و ۶۳ (بخش پ) \\
+تراشه‌ی \lr{\texttt{7447}} و نمایشگر هفت‌قطعه‌ای آند مشترک & ۲ و ۲ & نمایش دو رقم (بخش پ) \\
+تراشه‌ی \lr{\texttt{7486}} (\lr{XOR}) & ۱ & بخش ت \\
+\lr{LED} و مقاومت \SI{330}{\ohm} & چند عدد & نمایش خروجی‌ها و محدود کردن جریان \\ \bottomrule
+\end{tabular}
+\caption{تراشه‌ها و قطعات}\label{tab:chips}
+\end{table}
+کلاک از سیگنال ژنراتور با فرکانس کم (حدود \SI{1}{\hertz}) داده می‌شود تا تغییر خروجی‌ها با چشم دیده شود. ورودی‌ها با سیم به \SI{5}{\volt}
+(یک) یا زمین (صفر) داده می‌شوند. عدد چهاربیتی به ترتیب \lr{$Q_D$ $Q_C$ $Q_B$ $Q_A$} نوشته می‌شود (\lr{$Q_A$} کم‌ارزش‌ترین بیت).
+
+% =====================================================================
+\section{بخش الف: شمارنده‌ی بالا/پایین}
+\begin{task}
+«با استفاده از ۴ عدد \lr{\texttt{JKFF}} (تراشه‌های \lr{\texttt{7476}} یا \lr{\texttt{7478}} یا \lr{\texttt{74107}} و یا \lr{\texttt{74109}}) شمارنده شکل (۲) را که شمارنده‌ای با قابلیت
+شمارش رو به پایین است، بسازید.»
+\end{task}
+
+\fig[\linewidth]{man-cnt2.pdf}{\src{دستور کار} شمارنده‌ی بالا/پایین (شکل ۲ دستور کار)}{fig:man-cnt2}
+
+\subsection{طراحی}
+چهار فلیپ‌فلاپ از دو \lr{\texttt{7476}} می‌آیند و همه \lr{\texttt{J}=\texttt{K=1}} دارند. کلاک فلیپ‌فلاپ اول از سیگنال ژنراتور می‌آید. کلاک هر فلیپ‌فلاپ بعدی از
+این مدار ساخته می‌شود:
+\[
+CLK_{i+1} = Q_i\cdot \mathrm{UP} + \overline{Q_i}\cdot \mathrm{DOWN}
+\]
+با \lr{\texttt{UP=1}} و \lr{\texttt{DOWN=0}} کلاک بعدی همان \lr{\texttt{Q}} است و مدار رو به بالا می‌شمارد؛ با \lr{\texttt{UP=0}} و \lr{\texttt{DOWN=1}} کلاک بعدی \lr{\texttt{Q}'} است و مدار
+رو به پایین می‌شمارد. شش گیت \lr{AND} از دو \lr{\texttt{7408}} و سه گیت \lr{OR} از یک \lr{\texttt{7432}} لازم است. پایه‌های \lr{\texttt{PRE}} و \lr{\texttt{CLR}} به یک
+وصل‌اند. برای شروع از یک مقدار معلوم، پیش از شمارش باید خروجی‌ها با \lr{\texttt{CLR}} یا مقداردهی موازی تنظیم شوند.
+
+\begin{table}[H]\centering
+\begin{latin}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+\texttt{UP} & \texttt{DOWN} & Sequence ($Q_D$ $Q_C$ $Q_B$ $Q_A$) \\ \midrule
+1 & 0 & 0000, 0001, 0010, \dots, 1111, 0000 \\
+0 & 1 & 0000, 1111, 1110, \dots, 0001, 0000 \\ \bottomrule
+\end{tabular}
+\end{latin}
+\caption{رفتار شمارنده‌ی بخش الف}\label{tab:a}
+\end{table}
+
+\begin{note}
+\lr{\texttt{UP}} و \lr{\texttt{DOWN}} نباید هم‌زمان یک باشند (کلاک بعدی همیشه یک می‌ماند) یا هم‌زمان صفر (فقط بیت اول عوض می‌شود). عوض کردن جهت
+در وسط کار ممکن است یک لبه‌ی اضافه بسازد و عدد یک واحد بپرد؛ حتی اگر کلاک اصلی ثابت باشد، عوض‌کردن مسیر کلاک داخلی می‌تواند لبه‌ی ناخواسته بسازد. در شبیه‌سازی هم دیده شد که با عوض‌کردن جهت، بدون کلاک چند بیت عوض می‌شوند؛ پس جهت را پیش از مقداردهی انتخاب کنید و بعد از تغییر جهت مقدار را دوباره بار کنید.
+\end{note}
+
+\fig[\linewidth]{a-proteus.pdf}{\src{Proteus} شمارنده‌ی بخش الف با \lr{\texttt{UP=1}}، بعد از پنج کلاک: \lr{$Q_DQ_CQ_BQ_A$=0101}}{fig:a-proteus}
+\fig[\linewidth]{a-fritzing.pdf}{\src{Fritzing} پین‌دیاگرام بخش الف}{fig:a-fritzing}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+تراشه & سیم‌بندی \\ \midrule
+\lr{$U_1$ (\texttt{7476})} & \lr{1←\texttt{CLK}, 6←$U_5$.8; 2, 3, 4, 7, 8, 9, 12, 16←\texttt{VCC}} \\ & \lr{15→$Q_A$, $U_3$.9; 14→$U_3$.12; 11→$Q_B$, $U_3$.1; 10→$U_3$.4} \\
+\lr{$U_2$ (\texttt{7476})} & \lr{1←$U_5$.3, 6←$U_5$.11; 2, 3, 4, 7, 8, 9, 12, 16←\texttt{VCC}} \\ & \lr{15→$Q_C$, $U_4$.9; 14→$U_4$.12; 11→$Q_D$} \\
+\lr{$U_3$ (\texttt{7408})} & \lr{10, 2←\texttt{UP}; 13, 5←\texttt{DOWN}} \\ & \lr{8→$U_5$.9, 11→$U_5$.10, 3→$U_5$.1, 6→$U_5$.2} \\
+\lr{$U_4$ (\texttt{7408})} & \lr{10←\texttt{UP}; 13←\texttt{DOWN}; 8→$U_5$.12, 11→$U_5$.13} \\
+\lr{$U_5$ (\texttt{7432})} & \lr{8→$U_1$.6, 3→$U_2$.1, 11→$U_2$.6} \\
+\bottomrule
+\end{tabular}
+\caption{سیم‌بندی بخش الف (\lr{\texttt{7476}}: پایه‌ی ۵ به \SI{5}{\volt} و ۱۳ زمین؛ \lr{\texttt{7408}} و \lr{\texttt{7432}}: ۱۴ به \SI{5}{\volt} و ۷ زمین)}\label{tab:a-wire}
+\end{table}
+
+\begin{expected}
+با \lr{\texttt{UP=1}} عدد روی \lr{LED}ها با هر کلاک یکی زیاد می‌شود و بعد از ۱۵ به صفر برمی‌گردد. با \lr{\texttt{DOWN=1}} عدد با هر کلاک یکی کم می‌شود و
+بعد از صفر ۱۵ می‌شود.
+\end{expected}
+\begin{note}
+ورودی \lr{TTL} شناور ممکن است به‌عنوان یک خوانده شود، اما این رفتار قابل اتکا نیست؛ ورودی را به سطح معلوم وصل کنید. \lr{\texttt{UP}} و \lr{\texttt{DOWN}} هر دو باید به کلید وصل باشند و فقط یکی از آن‌ها یک باشد؛ اگر هر دو یک
+باشند کلاک فلیپ‌فلاپ‌های بعدی همیشه یک است و فقط $Q_A$ عوض می‌شود.
+\end{note}
+
+% =====================================================================
+\section{بخش ب: مقداردهی موازی}
+\begin{task}
+«با تغییر مناسب مدار، شمارنده‌ای با قابلیت مقداردهی موازی طراحی کنید و طرح را ضمیمه گزارش خود نمایید.»
+\end{task}
+
+\subsection{طراحی}
+از پایه‌های آسنکرون \lr{\texttt{PRE}} و \lr{\texttt{CLR}} فلیپ‌فلاپ‌ها استفاده می‌شود (هر دو فعال‌پایین). یک ورودی \lr{\texttt{LOAD}} و چهار ورودی موازی \lr{$D_A$} تا
+\lr{$D_D$} اضافه می‌شوند. برای هر فلیپ‌فلاپ دو گیت \lr{NAND} لازم است:
+\[
+\overline{\mathrm{PRE}_i} = \overline{\mathrm{LOAD}\cdot D_i} \qquad \overline{\mathrm{CLR}_i} = \overline{\mathrm{LOAD}\cdot \overline{\mathrm{PRE}_i}}
+\]
+\begin{table}[H]\centering
+\begin{latin}
+\begin{tabular}{@{}cccccl@{}}
+\toprule
+\texttt{LOAD} & \texttt{D} & $\overline{PRE}$ & $\overline{CLR}$ & \texttt{Q} & \\ \midrule
+0 & x & 1 & 1 & count & normal counting \\
+1 & 0 & 1 & 0 & 0 & clear \\
+1 & 1 & 0 & 1 & 1 & set \\ \bottomrule
+\end{tabular}
+\end{latin}
+\caption{مقداردهی موازی با \lr{\texttt{PRE}} و \lr{\texttt{CLR}}}\label{tab:b}
+\end{table}
+وقتی \lr{\texttt{LOAD=1}} است هر فلیپ‌فلاپ فوراً مقدار ورودی موازی خودش را می‌گیرد و کلاک اثری ندارد. با \lr{\texttt{LOAD=0}} شمارش از همان عدد ادامه
+پیدا می‌کند. هشت گیت \lr{NAND} از دو \lr{\texttt{7400}} کافی است و بقیه‌ی مدار همان بخش الف است.
+
+\fig[\linewidth]{b-proteus.pdf}{\src{Proteus} شمارنده با مقداردهی موازی: \lr{$D_DD_CD_BD_A$=1010} بار شد و بعد از یک کلاک با \lr{\texttt{UP=1}}، \lr{$Q_DQ_CQ_BQ_A$=1011}}{fig:b-proteus}
+\fig[\linewidth]{b-fritzing.pdf}{\src{Fritzing} پین‌دیاگرام بخش ب (فقط مدار مقداردهی؛ کلاک‌ها و گیت‌های جهت مثل بخش الف)}{fig:b-fritzing}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+تراشه & سیم‌بندی \\ \midrule
+\lr{$U_6$ (\texttt{7400})} & \lr{1, 4, 9, 12←\texttt{LOAD}; 2←$D_A$, 10←$D_B$} \\ & \lr{3→$U_6$.5, $U_1$.2; 6→$U_1$.3; 8→$U_6$.13, $U_1$.7; 11→$U_1$.8} \\
+\lr{$U_7$ (\texttt{7400})} & \lr{1, 4, 9, 12←\texttt{LOAD}; 2←$D_C$, 10←$D_D$} \\ & \lr{3→$U_7$.5, $U_2$.2; 6→$U_2$.3; 8→$U_7$.13, $U_2$.7; 11→$U_2$.8} \\
+\bottomrule
+\end{tabular}
+\caption{سیم‌بندی اضافه‌ی بخش ب؛ بقیه‌ی مدار مثل جدول~\ref{tab:a-wire} است، فقط پایه‌های ۲، ۳، ۷ و ۸ \lr{\texttt{7476}}ها به جای \SI{5}{\volt} به \lr{NAND}ها وصل می‌شوند}\label{tab:b-wire}
+\end{table}
+
+\begin{expected}
+مثلاً با \lr{$D_DD_CD_BD_A$=1010} و \lr{\texttt{LOAD=1}} خروجی‌ها \lr{1010} می‌شوند. بعد از \lr{\texttt{LOAD=0}}، شمارنده با \lr{\texttt{UP=1}} از ۱۰ ادامه می‌دهد:
+۱۱، ۱۲، ...
+\end{expected}
+
+% =====================================================================
+\section{بخش پ: شمارنده‌ی \lr{BCD} پیمانه‌ی ۶۴}
+\begin{task}
+«تراشه‌های \lr{\texttt{74107}} و \lr{\texttt{74109}} شمارنده‌های \lr{BCD} با قابلیت شمارش رو به بالا و رو به پایین و مقداردهی اولیه هستند. پس از بررسی کاتالوگ دو
+شمارنده و انتخاب یکی از آن‌ها شمارنده \lr{BCD} مود ۶۴ (۰ تا ۶۳) بسازید. ... به نحوه پشت هم قرار گرفتن دو شمارنده توجه کنید و از مدارهای اضافی
+بپرهیزید.»
+\end{task}
+
+\subsection{انتخاب تراشه}
+\lr{\texttt{74107}} و \lr{\texttt{74109}} در واقع فلیپ‌فلاپ \lr{JK} هستند، نه شمارنده. شمارنده‌های \lr{BCD} بالا/پایین با مقداردهی اولیه \lr{\texttt{74190}} و
+\lr{\texttt{74192}} هستند. \lr{\texttt{74190}} یک کلاک و یک ورودی جهت دارد، اما \lr{\texttt{74192}} دو کلاک جدا (\lr{\texttt{UP}} و \lr{\texttt{DOWN}}) و دو خروجی \lr{\texttt{CO}} و \lr{\texttt{BO}}
+دارد که مستقیم به کلاک‌های شمارنده‌ی بعدی وصل می‌شوند، پس برای پشت هم گذاشتن دو رقم هیچ گیتی لازم نیست. برای همین \lr{\texttt{74192}}
+انتخاب شد~\cite{ds-74192}. \lr{\texttt{CLR}} آن فعال‌بالا و \lr{\texttt{LOAD}} آن فعال‌پایین است و هر دو آسنکرون‌اند.
+
+\subsection{طراحی}
+شمارنده‌ی یکان کلاک را از سیگنال ژنراتور می‌گیرد (به \lr{\texttt{UP}} برای شمارش بالا یا \lr{\texttt{DOWN}} برای شمارش پایین؛ کلاک دیگر به یک وصل
+است). \lr{\texttt{CO}} یکان به \lr{\texttt{UP}} دهگان و \lr{\texttt{BO}} یکان به \lr{\texttt{DOWN}} دهگان می‌رود. خروجی هر شمارنده از یک \lr{\texttt{7447}} به یک نمایشگر می‌رود.
+
+\textbf{شمارش بالا.} بعد از ۶۳ عدد ۶۴ می‌شود. در شمارش ترتیبی از ۰۰، نخستین حالت خارج از بازه که دهگان ۶ و بیت $Q_C$ یکان یک است، ۶۴ خواهد بود؛ پس:
+\[
+\mathrm{CLR} = Q_{C}^{\text{(tens)}}\cdot Q_{B}^{\text{(tens)}}\cdot Q_{C}^{\text{(units)}}
+\]
+یک گیت \lr{AND} سه‌ورودی از \lr{\texttt{7411}} هر دو شمارنده را صفر می‌کند. عدد ۶۴ فقط چند نانوثانیه وجود دارد و روی نمایشگر دیده نمی‌شود.
+
+\textbf{شمارش پایین.} بعد از ۰۰ عدد ۹۹ می‌شود. دهگان در کار عادی هیچ‌وقت به ۸ نمی‌رسد، پس \lr{$Q_D$} دهگان فقط در همین لحظه یک است.
+در گذار ۰۰ به ۹۹، این خروجی از یک اینورتر \lr{\texttt{7404}} به \lr{\texttt{LOAD}} هر دو تراشه می‌رود و ورودی‌های موازی روی ۶ و ۳ بسته شده‌اند، پس بعد از ۰۰ عدد ۶۳ بار
+می‌شود. در کل فقط دو گیت به دو \lr{\texttt{74192}} اضافه شده است.
+
+\fig[\linewidth]{p-proteus.pdf}{\src{Proteus} شمارنده‌ی \lr{BCD} پیمانه‌ی ۶۴؛ نمایشگر عدد ۶۳ را نشان می‌دهد (در شبیه‌سازی از نمایشگر \lr{7SEG-BCD} که خودش دیکودر دارد استفاده شد)}{fig:p-proteus}
+\fig[\linewidth]{p-fritzing.pdf}{\src{Fritzing} پین‌دیاگرام بخش پ (خروجی‌های \lr{$Q_A$}–\lr{$Q_D$} هر \lr{\texttt{74192}} به \lr{\texttt{7447}} همان رقم می‌روند)}{fig:p-fritzing}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+تراشه & سیم‌بندی \\ \midrule
+\lr{$U_2$ (\texttt{74192})} & \lr{5←\texttt{UP-CLK}, 4←\texttt{DOWN-CLK}; 15, 1←\texttt{VCC}; 10, 9←\texttt{GND} (P=3)} \\ & \lr{12→$U_1$.5, 13→$U_1$.4; 14←$U_3$.12; 11←$U_4$.2} \\ & \lr{3, 2, 6, 7→$U_6$.7, $U_6$.1, $U_6$.2, $U_6$.6; 6→$U_3$.13} \\
+\lr{$U_1$ (\texttt{74192})} & \lr{15, 9←\texttt{GND}; 1, 10←\texttt{VCC} (P=6); 14←$U_3$.12; 11←$U_4$.2} \\ & \lr{3, 2, 6, 7→$U_5$.7, $U_5$.1, $U_5$.2, $U_5$.6; 6→$U_3$.1, 2→$U_3$.2, 7→$U_4$.1} \\
+\lr{$U_3$ (\texttt{7411})} & \lr{1←$U_1$.6, 2←$U_1$.2, 13←$U_2$.6; 12→\texttt{CLR}} \\
+\lr{$U_4$ (\texttt{7404})} & \lr{1←$U_1$.7; 2→\texttt{LOAD}} \\
+\lr{$U_5$, $U_6$ (\texttt{7447})}  & \lr{3, 4, 5←\texttt{VCC}; 13, 12, 11, 10, 9, 15, 14→\texttt{a--g}} (با مقاومت \SI{330}{\ohm}) \\
+\bottomrule
+\end{tabular}
+\caption{سیم‌بندی بخش پ؛ \lr{$U_1$} دهگان و \lr{$U_2$} یکان (\lr{\texttt{74192}} و \lr{\texttt{7447}}: پایه‌ی ۱۶ به \SI{5}{\volt} و ۸ زمین؛ بقیه: ۱۴ و ۷)}\label{tab:p-wire}
+\end{table}
+
+\fig[.78\linewidth]{p-display-fritzing.pdf}{\src{Fritzing} برد دیکودرها و نمایشگرها در طرح اولیه. مقاومت کنار هر نمایشگر \SI{330}{\ohm} است و ورودی‌های پایین از خروجی‌های \lr{\texttt{74192}}ها می‌آیند. در نسخه‌ی پیشنهادی برای هر سگمنت مقاومت جداگانه در نظر گرفته شود}{fig:p-disp}
+
+\subsection{اتصال دیکودر \lr{\texttt{7447}} و نمایشگرها}
+خروجی هر \lr{\texttt{74192}} به یک \lr{\texttt{7447}} می‌رود و \lr{\texttt{7447}} مستقیم نمایشگر را روشن می‌کند. \lr{\texttt{7447}} خروجی فعال‌پایین دارد، پس نمایشگر باید
+\textbf{آند مشترک} باشد. شکل~\ref{fig:p-disp} برد این بخش و جدول~\ref{tab:p-disp} سیم‌بندی پایه‌به‌پایه‌ی آن است؛ برای هر دو رقم یکسان است.
+
+\begin{itemize}
+  \item ورودی‌ها: $Q_A$ (پایه‌ی ۳ \lr{\texttt{74192}}) به \lr{\texttt{A}} (پایه‌ی ۷ \lr{\texttt{7447}})، $Q_B$ (۲) به \lr{\texttt{B}} (۱)، $Q_C$ (۶) به \lr{\texttt{C}} (۲) و $Q_D$ (۷) به \lr{\texttt{D}} (۶).
+  \item پایه‌های ۳، ۴ و ۵ \lr{\texttt{7447}} (\lr{\texttt{LT}}، \lr{\texttt{BI}}، \lr{\texttt{RBI}}) به \SI{5}{\volt}؛ اگر وصل نباشند نمایشگر ممکن است خاموش بماند یا همه‌ی سگمنت‌ها روشن شوند.
+  \item پایه‌های آند مشترک نمایشگر به \SI{5}{\volt} وصل می‌شوند. در طراحی پیشنهادی برای هر سگمنت یک مقاومت سری \SI{330}{\ohm} قرار دهید؛ صرفاً یک مقاومت مشترک باعث تغییر روشنایی با تعداد سگمنت‌های روشن می‌شود.
+  \item نمایشگر روی بردبورد مثل یک تراشه روی شیار وسط قرار می‌گیرد: با نقطه‌ی اعشار در پایین سمت راست، پایه‌ی ۱ پایین چپ است و شماره‌ها
+        خلاف عقربه‌های ساعت زیاد می‌شوند (پایین: ۱ تا ۵، بالا از راست: ۶ تا ۱۰).
+\end{itemize}
+
+\begin{table}[H]\centering
+\begin{latin}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+segment & \texttt{a} & \texttt{b} & \texttt{c} & \texttt{d} & \texttt{e} & \texttt{f} & \texttt{g} \\ \midrule
+\texttt{7447} pin & 13 & 12 & 11 & 10 & 9 & 15 & 14 \\
+display pin & 7 & 6 & 4 & 2 & 1 & 9 & 10 \\ \bottomrule
+\end{tabular}
+\end{latin}
+\caption{سیم‌بندی \lr{\texttt{7447}} به نمایشگر؛ پایه‌ی ۵ نمایشگر (\lr{\texttt{DP}}) آزاد است}\label{tab:p-disp}
+\end{table}
+
+
+\textbf{کلاک.} سیگنال ژنراتور فقط به یکان ($U_2$) وصل می‌شود: برای شمارش بالا به پایه‌ی ۵ (\lr{\texttt{UP}}) و پایه‌ی ۴ (\lr{\texttt{DOWN}}) به \SI{5}{\volt}؛ برای
+شمارش پایین برعکس. کلاکی که استفاده نمی‌شود حتماً باید یک باشد. دهگان کلاکش را از یکان می‌گیرد (پایه‌ی ۱۲ به ۵ و ۱۳ به ۴). زمین سیگنال
+ژنراتور هم باید به زمین بردبورد وصل باشد.
+
+\textbf{آزمایش نمایشگر قبل از سیم‌کشی.} پایه‌ی ۳ نمایشگر را به \SI{5}{\volt} و پایه‌ی ۷ را از یک مقاومت \SI{330}{\ohm} به زمین وصل کنید؛ اگر
+سگمنت \lr{\texttt{a}} روشن شد نمایشگر آند مشترک است.
+
+\begin{expected}
+نمایشگرها از ۰۰ تا ۶۳ می‌شمارند و بعد از ۶۳ عدد ۰۰ نشان می‌دهند. در شمارش پایین بعد از ۰۰ عدد ۶۳ دیده می‌شود.
+\end{expected}
+
+% =====================================================================
+\section{بخش ت: شمارنده‌ی سنکرون سه‌تایی}
+\begin{task}
+«با استفاده از سه عدد \lr{\texttt{JKFF}} شمارنده سنکرونی طرح کنید که دارای یک ورودی \lr{\texttt{X}} باشد که این ورودی جهت شمارش رو به بالا (\lr{\texttt{X=1}}) و شمارش
+رو به پایین (\lr{\texttt{X=0}}) را تعیین کند. این شمارنده باید اعداد صفر تا ۷ را سه تا سه تا بشمارد به طوری که اختلاف دو عدد متوالی همواره ۳ باشد.»
+\end{task}
+
+\subsection{طراحی}
+با \lr{\texttt{X=1}} عدد بعدی سه تا بیشتر و با \lr{\texttt{X=0}} سه تا کمتر است (به پیمانه‌ی ۸). پس دنباله‌ها این‌ها هستند:
+\begin{gather*}
+X=1:\ 0\to3\to6\to1\to4\to7\to2\to5\to0\\
+X=0:\ 0\to5\to2\to7\to4\to1\to6\to3\to0
+\end{gather*}
+هر سه فلیپ‌فلاپ با \lr{\texttt{J}=\texttt{K}=\texttt{T}} بسته می‌شوند. جدول~\ref{tab:t} برای هر حالت مشخص می‌کند کدام بیت باید عوض شود.
+
+\begin{table}[H]\centering
+\begin{latin}
+\begin{tabular}{@{}c|ccc|ccc@{}}
+\toprule
+ & \multicolumn{3}{c|}{X=1 (+3)} & \multicolumn{3}{c}{X=0 (−3)} \\
+$Q_2Q_1Q_0$ & next & $T_2$ $T_1$ $T_0$ & & next & $T_2$ $T_1$ $T_0$ & \\ \midrule
+000 & 011 & 0 1 1 && 101 & 1 0 1 & \\
+001 & 100 & 1 0 1 && 110 & 1 1 1 & \\
+010 & 101 & 1 1 1 && 111 & 1 0 1 & \\
+011 & 110 & 1 0 1 && 000 & 0 1 1 & \\
+100 & 111 & 0 1 1 && 001 & 1 0 1 & \\
+101 & 000 & 1 0 1 && 010 & 1 1 1 & \\
+110 & 001 & 1 1 1 && 011 & 1 0 1 & \\
+111 & 010 & 1 0 1 && 100 & 0 1 1 & \\ \bottomrule
+\end{tabular}
+\end{latin}
+\caption{جدول حالت شمارنده‌ی بخش ت}\label{tab:t}
+\end{table}
+
+از جدول:
+\begin{itemize}
+  \item $T_0=1$ همیشه، چون اضافه یا کم کردن ۳ عدد را فرد به زوج و برعکس می‌کند.
+  \item $T_1$ برای \lr{\texttt{X=1}} برابر $\overline{Q_0}$ و برای \lr{\texttt{X=0}} برابر $Q_0$ است، پس $T_1 = X\oplus Q_0$.
+  \item $T_2$ برای \lr{\texttt{X=1}} برابر $Q_1+Q_0$ و برای \lr{\texttt{X=0}} برابر $\overline{Q_1}+\overline{Q_0}$ است. اگر $P=X\oplus Q_0$ و
+        $R=X\oplus Q_1$ باشد، هر دو حالت در یک عبارت جمع می‌شوند: $T_2=\overline{R}+\overline{P}=\overline{R\cdot P}$.
+\end{itemize}
+\[
+J_0=K_0=1 \qquad J_1=K_1=X\oplus Q_0 \qquad J_2=K_2=\overline{(X\oplus Q_1)(X\oplus Q_0)}
+\]
+دو گیت \lr{XOR} از \lr{\texttt{7486}} و یک گیت \lr{NAND} از \lr{\texttt{7400}} کافی است. فلیپ‌فلاپ‌ها از دو \lr{\texttt{7476}} می‌آیند و کلاک مشترک دارند.
+
+\fig[\linewidth]{t-proteus.pdf}{\src{Proteus} شمارنده‌ی سنکرون بخش ت با \lr{\texttt{X=1}}، بعد از سه کلاک از صفر: \lr{$Q_2Q_1Q_0$=001}}{fig:t-proteus}
+\fig[\linewidth]{t-fritzing.pdf}{\src{Fritzing} پین‌دیاگرام بخش ت}{fig:t-fritzing}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+تراشه & سیم‌بندی \\ \midrule
+\lr{$U_1$ (\texttt{7476})} & \lr{1, 6←\texttt{CLK}; 2, 3, 4, 7, 8, 16←\texttt{VCC}; 9, 12←$U_3$.3} \\ & \lr{15→$Q_0$, $U_3$.2; 11→$Q_1$, $U_3$.5} \\
+\lr{$U_2$ (\texttt{7476})} & \lr{1←\texttt{CLK}; 2, 3, 7, 8←\texttt{VCC}; 4, 16←$U_4$.3; 15→$Q_2$} \\
+\lr{$U_3$ (\texttt{7486})} & \lr{1, 4←\texttt{X}; 3→$U_1$.9, $U_1$.12, $U_4$.1; 6→$U_4$.2} \\
+\lr{$U_4$ (\texttt{7400})} & \lr{3→$U_2$.4, $U_2$.16} \\
+\bottomrule
+\end{tabular}
+\caption{سیم‌بندی بخش ت (\lr{\texttt{7476}}: پایه‌ی ۵ به \SI{5}{\volt} و ۱۳ زمین؛ \lr{\texttt{7486}} و \lr{\texttt{7400}}: ۱۴ و ۷)}\label{tab:t-wire}
+\end{table}
+
+\begin{expected}
+با شروع از صفر و \lr{\texttt{X=1}}، خروجی \lr{$Q_2Q_1Q_0$} به ترتیب ۰، ۳، ۶، ۱، ۴، ۷، ۲، ۵ می‌شود و با \lr{\texttt{X=0}} همین اعداد برعکس دیده می‌شوند. چون
+هر هشت حالت در دنباله هستند، مدار از هر حالت اولیه‌ای درست کار می‌کند.
+\end{expected}
+
+% =====================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{مراجع}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{manual} دستور کار آزمایشگاه مدار منطقی، دانشکده‌ی مهندسی کامپیوتر، دانشگاه صنعتی شریف، پاییز ۱۳۸۸.
+\bibitem{ds-7476} \lr{Texas Instruments, \textit{SN5476, SN54LS76A, SN7476, SN74LS76A Dual J-K Flip-Flops with Preset and Clear}, Catalog SDLS121.}
+\bibitem{ds-74192} \lr{Texas Instruments, \textit{SN54192, SN54193, SN74192, SN74193 Synchronous 4-Bit Up/Down Counters (Dual Clock with Clear)}, Catalog SDLS074.}
+\end{thebibliography}
+
+\input{\LabStyleDir checklist-prereport}
+\end{document}
