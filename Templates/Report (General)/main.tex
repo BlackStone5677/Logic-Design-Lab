@@ -1,0 +1,239 @@
+% !TEX program = latexmk
+% !TEX options = "%DOC%"
+% (the two lines above make VS Code build with XeLaTeX; temporary files go to build/)
+% =====================================================================
+%  گزارش کار — آزمایشگاه مدارهای منطقی
+%  ۱) info.tex را پر کنید
+%  ۲) عکس‌ها، تصاویر Proteus/Fritzing و تصاویر اسیلوسکوپ را در figures/ بگذارید
+%  ۳) برای هر بند دستور کار (الف، ب، پ، …) یک \section مثل «بخش الف» بسازید
+%  ۴) پیش از تحویل در info.tex بنویسید: \DraftMode{no}
+%
+%  دستور کار (بخش ۱-۵) حداقل این‌ها را از هر گزارش می‌خواهد و این قالب به همین ترتیب است:
+%    مقدمه‌ی آزمایش · بحث و استدلال در انتخاب روش طراحی و پیاده‌سازی ·
+%    بلوک‌دیاگرام طرح پیشنهادی (اولیه) · پین‌دیاگرام طرح اولیه ·
+%    پین‌دیاگرام طرح نهایی (اگر تغییر کرده) همراه با علت تغییرات
+%  مهلت تحویل: اولین جلسه‌ی آزمایش بعدی.
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\IfFileExists{style/labstyle.sty}{\def\LabStyleDir{style/}}{%
+  \IfFileExists{../Shared/style/labstyle.sty}{\def\LabStyleDir{../Shared/style/}}{%
+    \def\LabStyleDir{../../../Templates/Shared/style/}}}
+\usepackage[report]{\LabStyleDir labstyle}
+\input{info}
+% Latin prose uses the Roman default; chip and signal identifiers use monospace.
+\newcommand{\ic}[1]{\lr{\texttt{#1}}}
+\newcommand{\sig}[1]{\lr{\texttt{#1}}}
+
+\begin{document}
+\makecover
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section*{چکیده}
+\addcontentsline{toc}{section}{چکیده}
+\begin{abstractbox}
+در یک بند کوتاه (۴ تا ۶ جمله): هدف آزمایش، آنچه ساخته شد، ابزارها (برد \lr{IDL-800}، اسیلوسکوپ، \lr{Proteus}، \lr{Fritzing})
+و مهم‌ترین نتیجه‌ی عددی یا مشاهده‌ی آزمایش. چکیده را آخر از همه بنویسید.
+\end{abstractbox}
+
+% =====================================================================
+\section{مقدمه}
+\subsection{هدف آزمایش}
+هدف را مطابق بخش «هدف» دستور کار، اما با جمله‌های خودتان بنویسید.
+
+\subsection{مبانی نظری}
+مقدمه‌ای مختصر درباره‌ی مقدمات آزمایش (مثلاً مشخصه‌ی انتقالی، \lr{Fan-out}، تأخیر انتشار، تراشه‌ی \ic{555}، شیفت‌رجیستر، \dots).
+هر شکل یا مطلبی را که از جای دیگر می‌آورید ارجاع دهید \cite{mano,ds-7400}.
+\fig[.42\linewidth]{external-pinout.png}{\src{منبع} نقشه‌ی پایه‌های تراشه‌ی \ic{74LS00} \cite{ds-7400}}{fig:pinout}
+
+% =====================================================================
+\section{وسایل، تراشه‌ها و قطعات}
+شماره‌ی کامل تراشه‌ی استفاده‌شده را بنویسید (\ic{74LS00} با \ic{74HC00} فرق دارد؛ دستور کار در چند بند «نوع تراشه را ثبت کنید» را صریحاً خواسته است).
+\begin{table}[H]\centering
+\begin{tabular}{@{}lcl@{}}
+\toprule
+قطعه / وسیله & تعداد & کاربرد در این آزمایش \\ \midrule
+برد آزمایشگاه دیجیتال \lr{IDL-800} & ۱ & منبع \SI{5}{\volt}، کلیدها، \lr{LED}ها، پالس ساعت \\
+اسیلوسکوپ دوکاناله & ۱ & اندازه‌گیری ولتاژ و زمان \\
+\ic{74LS00} (چهار گیت \lr{NAND} دوورودی) & ۱ & \dots \\
+مقاومت \SI{1}{\kilo\ohm} / پتانسیومتر & -- & \dots \\ \bottomrule
+\end{tabular}
+\caption{وسایل و قطعات استفاده‌شده}\label{tab:parts}
+\end{table}
+
+% =====================================================================
+%  یک \section برای هر بند دستور کار — همین ساختار را تکرار کنید
+% =====================================================================
+\section{بخش الف: عنوان بند}
+
+\begin{task}
+متن این بند را \textbf{عیناً} از دستور کار بیاورید و هر خواسته‌ی آن را جدا بنویسید تا به همه پاسخ دهید:
+\begin{enumerate}[label=\arabic*.]
+  \item \dots{} (مثلاً: «مشخصه‌ی انتقالی را رسم کنید»)
+  \item \dots{} (مثلاً: «نوع تراشه‌ی مورد استفاده را ثبت کنید»)
+\end{enumerate}
+\end{task}
+
+\subsection{روش طراحی و دلیل انتخاب آن}
+چرا این روش و این تراشه‌ها؟ گزینه‌های دیگر چه بودند (مثلاً \lr{AND-OR} یا \lr{MUX}، تعداد تراشه، در دسترس بودن)؟
+محاسبات طراحی را کامل بیاورید:
+\begin{latin}
+\[ f = \frac{1.44}{(R_A + 2R_B)\,C} \qquad t_L = 0.693\, R_B C = \SI{1}{\micro\second} \]
+\end{latin}
+
+\begin{table}[H]\centering
+\begin{latin}
+\begin{tabular}{ccc|c}
+\toprule
+$A$ & $B$ & $C$ & $F$ \\ \midrule
+0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 1 \\ 0 & 1 & 0 & 0 \\ 0 & 1 & 1 & 1 \\
+1 & 0 & 0 & 0 \\ 1 & 0 & 1 & 1 \\ 1 & 1 & 0 & 1 \\ 1 & 1 & 1 & 1 \\ \bottomrule
+\end{tabular}
+\end{latin}
+\caption{جدول درستی (در صورت نیاز)}\label{tab:a-truth}
+\end{table}
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{karnaugh-map}[4][2][1][$C$][$B$][$A$]
+  \minterms{1,3,5,6,7}\maxterms{0,2,4}
+  \implicant{1}{7}\implicant{7}{6}
+\end{karnaugh-map}
+\end{ltrblock}
+\caption{جدول کارنو؛ نتیجه: $F = C + AB$}\label{fig:a-kmap}
+\end{figure}
+
+\subsection{بلوک‌دیاگرام طرح اولیه}
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{tikzpicture}[blk/.style={draw=accent,thick,fill=accentlight,rounded corners=2pt,minimum height=10mm,minimum width=26mm,font=\sffamily\small},>=latex]
+  \node[blk] (clk) {Clock (555)};
+  \node[blk,right=12mm of clk] (reg) {Shift register};
+  \node[blk,right=12mm of reg] (out) {LEDs};
+  \node[blk,above=8mm of reg] (ctl) {Mode / PE switches};
+  \draw[->,thick] (clk) -- (reg); \draw[->,thick] (reg) -- node[above,font=\scriptsize]{4} (out);
+  \draw[->,thick] (ctl) -- (reg);
+\end{tikzpicture}
+\end{ltrblock}
+\caption{بلوک‌دیاگرام طرح پیشنهادی (اولیه)}\label{fig:a-block}
+\end{figure}
+
+\subsection{پین‌دیاگرام طرح اولیه}
+نقشه‌ی سیم‌بندی با \textbf{شماره‌ی پایه‌ی هر تراشه}، مثلاً نمای \lr{Schematic} یا \lr{Breadboard} در \lr{Fritzing}، یا نقشه‌ی زیر.
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{circuitikz}
+  \draw (0,2) node[and port] (g1) {} (2.6,1) node[or port] (g2) {}
+        (g1.in 1) node[anchor=east] {$A$ (S1)} (g1.in 2) node[anchor=east] {$B$ (S2)}
+        (g1.out) -| (g2.in 1) (g2.in 2) -- ++(-2.6,0) node[anchor=east] {$C$ (S3)}
+        (g2.out) node[anchor=west] {$F$ (L1)};
+  \node[font=\tiny,above] at (g1.in 1) {1}; \node[font=\tiny,below] at (g1.in 2) {2};
+  \node[font=\tiny,above right] at (g1.out) {3};
+  \node[font=\tiny,above] at (g2.in 1) {1}; \node[font=\tiny,below] at (g2.in 2) {2};
+  \node[font=\tiny,above right] at (g2.out) {3};
+  \node[font=\scriptsize\sffamily,below=3mm] at (g1.south) {U1: 74LS08};
+  \node[font=\scriptsize\sffamily,below=3mm] at (g2.south) {U2: 74LS32};
+\end{circuitikz}
+\end{ltrblock}
+\caption{پین‌دیاگرام طرح اولیه (اعداد کوچک = شماره‌ی پایه)}\label{fig:a-pin}
+\end{figure}
+\twofig{a-fritzing-breadboard.png}{\lr{Breadboard view}}{a-fritzing-schematic.png}{\lr{Schematic view}}
+       {\src{Fritzing} پین‌دیاگرام طرح اولیه}{fig:a-fritzing}
+
+\subsection{شبیه‌سازی}
+برای هر حالت مهم ورودی یک تصویر بگذارید؛ مقدار ورودی‌ها و خروجی باید در تصویر خوانا باشد.
+\twofig{a-proteus-1.png}{$ABC=001$}{a-proteus-2.png}{$ABC=110$}
+       {\src{Proteus} شبیه‌سازی مدار شکل~\ref{fig:a-pin}}{fig:a-sim}
+
+\subsection{پیاده‌سازی و پین‌دیاگرام طرح نهایی}
+\fig[.62\linewidth]{a-board.jpg}{\src{عکس} مدار بسته‌شده روی برد \lr{IDL-800}}{fig:a-board}
+\begin{note}[تغییرات نسبت به طرح اولیه]
+اگر طرح روی برد تغییر کرد: پین‌دیاگرام نهایی را بیاورید و \textbf{علت هر تغییر} را بنویسید
+(تراشه‌ی خراب، کمبود گیت، \dots). اگر تغییری نبود همین را صریح بنویسید.
+\end{note}
+
+\subsection{نتایج و اندازه‌گیری‌ها}
+\begin{table}[H]\centering
+\begin{latin}
+\begin{tabular}{S[table-format=1.1]S[table-format=1.2]}
+\toprule
+{$V_i$ (V)} & {$V_o$ (V)} \\ \midrule
+0.0 & 3.62 \\ 0.5 & 3.60 \\ 1.0 & 3.21 \\ 1.5 & 0.35 \\ 2.0 & 0.18 \\ \bottomrule
+\end{tabular}
+\end{latin}
+\caption{داده‌های اندازه‌گیری‌شده (همیشه با واحد)}\label{tab:a-data}
+\end{table}
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{tikzpicture}
+\begin{axis}[width=.7\linewidth,height=55mm,xlabel={$V_i$ (V)},ylabel={$V_o$ (V)},grid=both,grid style={gray!20},
+  legend pos=north east,legend style={font=\scriptsize}]
+  \addplot[accent,thick,mark=*,mark size=1.4pt] coordinates {(0,3.62)(0.5,3.6)(1,3.21)(1.25,2.1)(1.5,0.35)(2,0.18)(3,0.15)(5,0.15)};
+  \addlegendentry{fan-out = 1}
+  \addplot[red!70!black,thick,dashed,mark=square*,mark size=1.3pt] coordinates {(0,3.3)(0.5,3.28)(1,2.9)(1.25,1.8)(1.5,0.4)(2,0.25)(3,0.22)(5,0.22)};
+  \addlegendentry{fan-out = 10}
+\end{axis}
+\end{tikzpicture}
+\end{ltrblock}
+\caption{مشخصه‌ی انتقالی $V_i$–$V_o$ (نمونه)}\label{fig:a-plot}
+\end{figure}
+
+\fig[.55\linewidth]{a-scope.jpg}{\src{اسیلوسکوپ} شکل موج ورودی و خروجی؛ مقادیر روی شکل مشخص شده‌اند}{fig:a-scope}
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{tikztimingtable}[timing/slope=0,xscale=1.4,yscale=1.1]
+  CLK   & 8{C} \\
+  $Q_A$ & LLHHLLHH \\
+  $Q_B$ & LHLHLHLH \\
+\end{tikztimingtable}
+\end{ltrblock}
+\caption{دیاگرام زمان‌بندی خروجی‌ها}\label{fig:a-timing}
+\end{figure}
+
+\subsection{تحلیل و مقایسه با نتایج مورد انتظار}
+نتیجه را با بخش «نتایج مورد انتظار» دستور کار و با شبیه‌سازی مقایسه کنید و \textbf{علت} هر تفاوت را بگویید.
+\begin{observation}
+مثلاً: با افزایش \lr{Fan-out} از ۱ به ۱۰، ولتاژ سطح بالای خروجی از \SI{3.62}{\volt} به \SI{3.30}{\volt} کاهش یافت، چون \dots
+\end{observation}
+
+% =====================================================================
+\section{بخش ب: عنوان بند}
+\begin{task}
+\dots
+\end{task}
+\subsection{روش طراحی و دلیل انتخاب آن}
+\subsection{بلوک‌دیاگرام طرح اولیه}
+\subsection{پین‌دیاگرام طرح اولیه}
+\subsection{شبیه‌سازی}
+\subsection{پیاده‌سازی و پین‌دیاگرام طرح نهایی}
+\subsection{نتایج و اندازه‌گیری‌ها}
+\subsection{تحلیل و مقایسه با نتایج مورد انتظار}
+
+% =====================================================================
+\section{نتیجه‌گیری}
+در چند جمله: چه چیزی آموختید، آیا همه‌ی بندهای دستور کار انجام شد (اگر نه، کدام و چرا)، و چه مشکلی پیش آمد.
+
+% =====================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{مراجع}
+\bibitem{manual} دستور کار آزمایشگاه مدار منطقی، دانشکده‌ی مهندسی کامپیوتر، دانشگاه صنعتی شریف، پاییز ۱۳۸۸.
+\bibitem{mano} \lr{M. Morris Mano, Michael D. Ciletti, \textit{Digital Design}, 6th ed., Pearson, 2018.}
+\bibitem{ds-7400} \lr{Texas Instruments, \textit{SN74LS00 Quadruple 2-Input Positive-NAND Gates}, datasheet.}
+\end{thebibliography}
+
+\appendix
+\section{فایل‌های پیوست}
+\begin{table}[H]\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+فایل & محتوا \\ \midrule
+\lr{\ttfamily Experiment N - Circuit Name.pdsprj} & پروژه‌ی \lr{Proteus} بخش الف \\
+\lr{\ttfamily Experiment N - Breadboard.fzz} & پروژه‌ی \lr{Fritzing} بخش الف \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\input{\LabStyleDir checklist-report}
+\end{document}

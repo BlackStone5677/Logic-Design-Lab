@@ -1,0 +1,138 @@
+% !TEX program = latexmk
+% !TEX options = "%DOC%"
+% (the two lines above make VS Code build with XeLaTeX; temporary files go to build/)
+% =====================================================================
+%  پیش‌گزارش — آزمایشگاه مدارهای منطقی
+%  دستور کار (بخش ۲-۱): پیش از جلسه هدف، شرح و نتایج مورد انتظار آزمایش را بخوانید و
+%  «طراحی مدار و انتخاب تراشه‌ها و قطعات لازم» را انجام دهید. این قالب همین را مستند می‌کند:
+%  طراحی + انتخاب تراشه + پین‌دیاگرام (Fritzing) + شبیه‌سازی (Proteus) + نتیجه‌ی مورد انتظار.
+%
+%  ۱) info.tex را پر کنید   ۲) تصاویر Proteus و Fritzing را در figures/ بگذارید
+%  ۳) برای هر بند دستور کار یک \section بسازید   ۴) پیش از تحویل: \DraftMode{no}
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\IfFileExists{style/labstyle.sty}{\def\LabStyleDir{style/}}{%
+  \IfFileExists{../Shared/style/labstyle.sty}{\def\LabStyleDir{../Shared/style/}}{%
+    \def\LabStyleDir{../../../Templates/Shared/style/}}}
+\usepackage[prereport]{\LabStyleDir labstyle}
+\input{info}
+% Latin prose uses the Roman default; chip and signal identifiers use monospace.
+\newcommand{\ic}[1]{\lr{\texttt{#1}}}
+\newcommand{\sig}[1]{\lr{\texttt{#1}}}
+
+\begin{document}
+\makecover
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{هدف آزمایش}
+هدف را مطابق بخش «هدف» دستور کار، با جمله‌های خودتان، در دو سه جمله بنویسید.
+
+% =====================================================================
+\section{تراشه‌ها و قطعات انتخاب‌شده}
+برای هر تراشه بگویید \textbf{چرا} انتخاب شد و از هر کدام چند گیت/بخش لازم است.
+\begin{table}[H]\centering
+\begin{tabular}{@{}lccl@{}}
+\toprule
+تراشه / قطعه & تعداد & گیت‌های مصرفی & دلیل انتخاب \\ \midrule
+\ic{74LS00} (چهار \lr{NAND} دوورودی) & ۱ & ۳ از ۴ & \dots \\
+\ic{74LS04} (شش \lr{NOT}) & ۱ & ۱ از ۶ & \dots \\
+مقاومت \SI{1}{\kilo\ohm} & ۲ & -- & \dots \\ \bottomrule
+\end{tabular}
+\caption{تراشه‌ها و قطعات}\label{tab:chips}
+\end{table}
+\fig[.42\linewidth]{external-pinout.png}{\src{منبع} نقشه‌ی پایه‌های \ic{74LS00} \cite{ds-7400}}{fig:pinout}
+
+% =====================================================================
+%  یک \section برای هر بند دستور کار — همین ساختار را تکرار کنید
+% =====================================================================
+\section{بخش الف: عنوان بند}
+
+\begin{task}
+متن این بند را \textbf{عیناً} از دستور کار بیاورید و هر خواسته را جدا بنویسید:
+\begin{enumerate}[label=\arabic*.]
+  \item \dots
+  \item \dots
+\end{enumerate}
+\end{task}
+
+\subsection{روش طراحی و دلیل انتخاب آن}
+روش، گزینه‌های دیگر و دلیل انتخاب. همه‌ی محاسبات را بیاورید.
+\begin{latin}
+\[ F(A,B,C) = \sum m(1,3,5,6,7) = C + AB \]
+\end{latin}
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{karnaugh-map}[4][2][1][$C$][$B$][$A$]
+  \minterms{1,3,5,6,7}\maxterms{0,2,4}
+  \implicant{1}{7}\implicant{7}{6}
+\end{karnaugh-map}
+\end{ltrblock}
+\caption{جدول کارنو}\label{fig:a-kmap}
+\end{figure}
+
+\subsection{بلوک‌دیاگرام}
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{tikzpicture}[blk/.style={draw=accent,thick,fill=accentlight,rounded corners=2pt,minimum height=10mm,minimum width=26mm,font=\sffamily\small},>=latex]
+  \node[blk] (in) {Switches $A,B,C$};
+  \node[blk,right=12mm of in] (logic) {$F = C + AB$};
+  \node[blk,right=12mm of logic] (out) {LED};
+  \draw[->,thick] (in) -- node[above,font=\scriptsize]{3} (logic); \draw[->,thick] (logic) -- (out);
+\end{tikzpicture}
+\end{ltrblock}
+\caption{بلوک‌دیاگرام طرح پیشنهادی}\label{fig:a-block}
+\end{figure}
+
+\subsection{پین‌دیاگرام (\lr{Fritzing})}
+در نمای \lr{Schematic} شماره‌ی پایه‌ها پیداست و در نمای \lr{Breadboard} چیدمان واقعی روی برد؛ هر دو را بگذارید.
+\twofig{a-fritzing-breadboard.png}{\lr{Breadboard view}}{a-fritzing-schematic.png}{\lr{Schematic view}}
+       {\src{Fritzing} پین‌دیاگرام مدار بخش الف}{fig:a-fritzing}
+
+\subsection{شبیه‌سازی (\lr{Proteus})}
+برای هر حالت مهم ورودی یک تصویر؛ مقدار کلیدها و \lr{LED}ها (یا \lr{Logic Probe}ها) باید خوانا باشد.
+برای مدارهای ترتیبی از \lr{Digital Oscilloscope} یا \lr{Graph} زمانی \lr{Proteus} استفاده کنید.
+\fourfig{a-proteus-1.png}{$ABC=000 \Rightarrow F=0$}{a-proteus-2.png}{$ABC=001 \Rightarrow F=1$}
+        {a-proteus-3.png}{$ABC=110 \Rightarrow F=1$}{a-proteus-4.png}{$ABC=100 \Rightarrow F=0$}
+        {\src{Proteus} شبیه‌سازی بخش الف برای چهار حالت ورودی\label{fig:a-sim}}
+
+\begin{expected}
+مطابق بخش «نتایج مورد انتظار» دستور کار، و آنچه شبیه‌سازی نشان داد: \dots
+(مثلاً: «با ورودی صفر در پایه‌ی ۱، در پایه‌ی ۲ ولتاژ حدود \SI{5}{\volt} دیده می‌شود.»)
+\end{expected}
+
+% =====================================================================
+\section{بخش ب: عنوان بند}
+\begin{task}
+\dots
+\end{task}
+\subsection{روش طراحی و دلیل انتخاب آن}
+\subsection{بلوک‌دیاگرام}
+\subsection{پین‌دیاگرام (\lr{Fritzing})}
+\subsection{شبیه‌سازی (\lr{Proteus})}
+\begin{expected}
+\dots
+\end{expected}
+
+% =====================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{مراجع}
+\bibitem{manual} دستور کار آزمایشگاه مدار منطقی، دانشکده‌ی مهندسی کامپیوتر، دانشگاه صنعتی شریف، پاییز ۱۳۸۸.
+\bibitem{ds-7400} \lr{Texas Instruments, \textit{SN74LS00 Quadruple 2-Input Positive-NAND Gates}, datasheet.}
+\end{thebibliography}
+
+\appendix
+\section{فایل‌های پیوست}
+\begin{table}[H]\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+فایل & محتوا \\ \midrule
+\lr{\ttfamily Experiment N - Circuit Name.pdsprj} & پروژه‌ی \lr{Proteus} بخش الف \\
+\lr{\ttfamily Experiment N - Breadboard.fzz} & پروژه‌ی \lr{Fritzing} بخش الف \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\input{\LabStyleDir checklist-prereport}
+\end{document}

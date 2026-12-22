@@ -1,0 +1,246 @@
+% =====================================================================
+%  labstyle.sty — Logic Design Lab report / pre-report style
+%  Usage (in main.tex):  \usepackage[report]{style/labstyle}   or   \usepackage[prereport]{style/labstyle}
+%  Works on latex.sharif.edu (TeX Live 2022, XeLaTeX) and locally.
+%  All fonts are loaded from style/fonts, so nothing has to be installed.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/labstyle}[2026/10/25 Logic Design Lab style]
+
+\newif\ifLab@pre \Lab@prefalse
+\DeclareOption{report}{\Lab@prefalse}
+\DeclareOption{prereport}{\Lab@pretrue}
+\ProcessOptions\relax
+
+% ---------------------------------------------------------------- packages
+\RequirePackage[a4paper,top=22mm,bottom=20mm,left=18mm,right=18mm,headheight=16pt,headsep=5mm,footskip=10mm]{geometry}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{graphicx}
+\RequirePackage{float}
+\RequirePackage{caption}
+\RequirePackage{subcaption}
+\RequirePackage{booktabs,multirow,array,tabularx}
+\RequirePackage{enumitem}
+\RequirePackage{setspace}
+\RequirePackage{xcolor}
+\RequirePackage{etoolbox}
+\RequirePackage{listings}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{eso-pic}
+\RequirePackage[siunitx,americaninductors]{circuitikz}  % gates (and port, or port …) + circuits
+\RequirePackage{tikz-timing}                             % timing diagrams
+\RequirePackage{pgfplots}\pgfplotsset{compat=1.18}       % measured curves (Vi-Vo, …)
+\RequirePackage{needspace}\RequirePackage{multicol}                                % two-column table of contents
+\usetikzlibrary{positioning,fadings}
+\RequirePackage{karnaugh-map}                            % K-maps
+\RequirePackage{siunitx}
+% In a right-to-left paragraph "5" and "V" are two separate left-to-right runs with a space between them;
+% the bidi algorithm orders runs right-to-left, so "5 V" would come out as "V 5". Wrapping the whole
+% quantity in one LTR box keeps it intact. (Inside math it is already LTR, so nothing is changed there.)
+\AtBeginDocument{%
+  \NewCommandCopy\Lab@SI\SI
+  \RenewDocumentCommand\SI{O{}mm}{\ifmmode\Lab@SI[#1]{#2}{#3}\else\lr{\Lab@SI[#1]{#2}{#3}}\fi}%
+  \NewCommandCopy\Lab@si\si
+  \RenewDocumentCommand\si{O{}m}{\ifmmode\Lab@si[#1]{#2}\else\lr{\Lab@si[#1]{#2}}\fi}}
+\RequirePackage{hyperref}
+\RequirePackage{xepersian}                                % must stay last
+
+% ---------------------------------------------------------------- colours
+% deliberately plain: black text, one dark blue-grey for headings and rules
+\ifLab@pre
+  \newcommand{\DocKind}{پیش‌گزارش}
+  \newcommand{\DocKindEn}{Pre-Report}
+\else
+  \newcommand{\DocKind}{گزارش کار}
+  \newcommand{\DocKindEn}{Lab Report}
+\fi
+\definecolor{accent}{HTML}{1F3A5A}
+\colorlet{accentdark}{accent}
+\definecolor{ink}{HTML}{111111}
+\definecolor{muted}{HTML}{555555}
+\colorlet{accentlight}{black!5}
+
+% ---------------------------------------------------------------- fonts
+%  body       XB Niloofar  (serif, latex.sharif's default — easy to read in long text)
+%  headings   XB Titre     (classic Persian title face — section headings, cover title)
+%  subheads   XB Yas       (subsections)
+%  small text XB Zar       (page header/footer, captions, boxes, cover details)
+\settextfont[Path=\LabStyleDir fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,
+  ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]{XBNiloofar}
+\defpersianfont\HeadFont[Path=\LabStyleDir fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Regular]{XBTitre}
+\defpersianfont\SubFont[Path=\LabStyleDir fonts/,Extension=.ttf,UprightFont=*-Bold,BoldFont=*-Bold]{XBYas}
+\defpersianfont\UIFont[Path=\LabStyleDir fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold]{XBZar}
+\let\HeadLightFont\UIFont
+
+% ---------------------------------------------------------------- headings
+\setcounter{secnumdepth}{3}
+\titleformat{\section}{\HeadFont\Large\color{accent}}{\thesection}{0.7em}{}[{\vspace{1pt}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\SubFont\large}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\SubFont\normalsize}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.8em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1.3em}{0.5em}
+\titlespacing*{\subsubsection}{0pt}{1em}{0.3em}
+
+% ---------------------------------------------------------------- body
+\setstretch{1.3}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\setlist{itemsep=0.1em,topsep=0.25em}
+\hypersetup{hidelinks}
+\graphicspath{{figures/}{\LabStyleDir}{./}}
+\DeclareCaptionFont{ui}{\UIFont}
+\captionsetup{font={small,ui},labelfont=bf,labelsep=colon,skip=4pt}
+\captionsetup[sub]{font={footnotesize,ui}}
+\setlength{\intextsep}{8pt}
+
+% ---------------------------------------------------------------- info fields
+% members are listed only if their name is not empty
+\newcommand{\Lab@sep}{}
+\newcommand{\MemberList}{%
+  \def\Lab@sep{}%
+  \ifdefempty{\MemberAName}{}{\Lab@sep\MemberAName\def\Lab@sep{\enspace\textbar\enspace}}%
+  \ifdefempty{\MemberBName}{}{\Lab@sep\MemberBName\def\Lab@sep{\enspace\textbar\enspace}}%
+  \ifdefempty{\MemberCName}{}{\Lab@sep\MemberCName}}
+
+% ---------------------------------------------------------------- header / footer
+\pagestyle{fancy}
+\fancyhf{}
+% header: one row - experiment title on the right, group members on the left
+\fancyhead[R]{\UIFont\footnotesize \DocKind{} آزمایش \ExpNumber: \ExpTitle}
+\fancyhead[L]{\UIFont\footnotesize\textcolor{muted}{\MemberList}}
+\fancyfoot[C]{\UIFont\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\UIFont\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------- labelled blocks
+% task: the text of this item of the manual, copied word for word (a thin rule on the side marks it as a quote)
+\newtcolorbox{task}[1][]{breakable,blanker,borderline east={0.6pt}{0pt}{black!60},left=0pt,right=8pt,top=2pt,bottom=2pt,
+  before upper={\textbf{خواسته‌ی دستور کار:}\par},#1}
+% plain bold-labelled paragraphs
+\newenvironment{expected}{\par\smallskip\textbf{نتیجه‌ی مورد انتظار: }}{\par\smallskip}
+\newenvironment{observation}{\par\smallskip\textbf{مشاهده: }}{\par\smallskip}
+\newenvironment{note}[1][]{\par\smallskip\def\Lab@t{#1}\ifdefempty{\Lab@t}{\textbf{توجه: }}{\textbf{#1: }}}{\par\smallskip}
+\newenvironment{abstractbox}{\begin{quote}\small}{\end{quote}}
+
+% ---------------------------------------------------------------- figures
+% source of a figure, written at the start of its caption:  \src{Proteus}  \src{Fritzing}  \src{عکس}  \src{منبع}
+\newcommand{\src}[1]{(#1) }
+% ---- images: every picture gets a thin frame; two pictures in a row get the SAME height, chosen so the
+%      row fills the text width exactly — rows line up whatever the photos' shapes are
+\newcommand{\Lab@path}[1]{\IfFileExists{#1}{\def\Lab@f{#1}}{\IfFileExists{figures/#1}{\def\Lab@f{figures/#1}}{\let\Lab@f\@empty}}}
+\newcommand{\Lab@frame}[1]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.6pt}\fcolorbox{black!60}{white}{#1}}}
+\newlength{\Lab@rowh}\newlength{\Lab@wa}\newlength{\Lab@wb}\newlength{\Lab@subw}\newlength{\Lab@phw}\newsavebox{\Lab@box}
+% placeholder box (4:3) of width #1 while the picture does not exist yet
+\newcommand{\Lab@placeholder}[2]{\setlength{\Lab@phw}{#1}%
+  \tikz\draw[dashed,black!40] (0,0) rectangle (\Lab@phw,0.75\Lab@phw) node[midway,align=center,text=black!55,execute at begin node=\setRTL]
+   {\UIFont\small جای تصویر\\ \lr{\ttfamily\detokenize{#2}}};}
+% width of picture #2 when scaled to 10 mm high (4:3 if missing) -> length #1
+\newcommand{\Lab@measure}[2]{\Lab@path{#2}%
+  \ifx\Lab@f\@empty\setlength{#1}{13.333mm}\else\sbox{\Lab@box}{\includegraphics[height=10mm]{\Lab@f}}\setlength{#1}{\wd\Lab@box}\fi}
+% one picture at height \Lab@rowh
+\newcommand{\Lab@pich}[1]{\Lab@path{#1}%
+  \ifx\Lab@f\@empty\Lab@placeholder{1.3333\Lab@rowh}{#1}\else\Lab@frame{\includegraphics[height=\Lab@rowh]{\Lab@f}}\fi}
+% a row of two sub-figures
+\newcommand{\Lab@row}[4]{\Lab@measure{\Lab@wa}{#1}\Lab@measure{\Lab@wb}{#3}%
+  \pgfmathsetlength{\Lab@rowh}{min(\Lab@maxh,(\linewidth-7mm)/((\Lab@wa+\Lab@wb)/10mm))}%
+  \pgfmathsetlength{\Lab@subw}{\Lab@wa/10mm*\Lab@rowh+1.2pt}%
+  \begin{subfigure}[b]{\Lab@subw}\centering\Lab@pich{#1}\caption{#2}\end{subfigure}\hfill
+  \pgfmathsetlength{\Lab@subw}{\Lab@wb/10mm*\Lab@rowh+1.2pt}%
+  \begin{subfigure}[b]{\Lab@subw}\centering\Lab@pich{#3}\caption{#4}\end{subfigure}}
+% \fig[width]{file}{caption}{label} — one framed picture (never taller than 95 mm)
+\newcommand{\fig}[4][.75\linewidth]{\begin{figure}[H]\centering\Lab@path{#2}%
+  \ifx\Lab@f\@empty\Lab@placeholder{#1}{#2}\else\Lab@frame{\includegraphics[width=#1,height=95mm,keepaspectratio]{\Lab@f}}\fi
+  \caption{#3}\label{#4}\end{figure}}
+% \twofig{fileA}{captionA}{fileB}{captionB}{caption}{label}  — side by side, equal height, full width
+\def\Lab@maxh{70mm}
+% \twofig[max height]{fA}{cA}{fB}{cB}{caption}{label}
+\newcommand{\twofig}[7][70mm]{\begin{figure}[H]\centering\def\Lab@maxh{#1}\Lab@row{#2}{#3}{#4}{#5}\caption{#6}\label{#7}\end{figure}}
+% \fourfig{f1}{c1}{f2}{c2}{f3}{c3}{f4}{c4}{caption \label{…}} — 2×2 grid
+% three equal-aspect pictures side by side: \figrow{fA}{cA}{fB}{cB}{fC}{cC} (inside a figure), \threefig{...6}{caption}{label}
+\newcommand{\Lab@picw}[1]{\Lab@path{#1}\ifx\Lab@f\@empty\Lab@placeholder{\linewidth}{#1}\else\Lab@frame{\includegraphics[width=\dimexpr\linewidth-1.2pt\relax]{\Lab@f}}\fi}
+\def\Lab@trw{.315\linewidth}
+\newcommand{\figrowwidth}[1]{\def\Lab@trw{#1}}% width of each picture in a \figrow
+\newcommand{\figrow}[6]{%
+  \begin{subfigure}[b]{\Lab@trw}\centering\Lab@picw{#1}\caption{#2}\end{subfigure}\hfill
+  \begin{subfigure}[b]{\Lab@trw}\centering\Lab@picw{#3}\caption{#4}\end{subfigure}\hfill
+  \begin{subfigure}[b]{\Lab@trw}\centering\Lab@picw{#5}\caption{#6}\end{subfigure}}
+\newcommand{\threefig}[8]{\begin{figure}[H]\centering\figrow{#1}{#2}{#3}{#4}{#5}{#6}\caption{#7}\label{#8}\end{figure}}
+\newcommand{\fourfig}[9]{\begin{figure}[H]\centering\Lab@row{#1}{#2}{#3}{#4}\par\medskip\Lab@row{#5}{#6}{#7}{#8}\caption{#9}\end{figure}}
+% left-to-right block for circuits, K-maps, timing diagrams and code
+\newenvironment{ltrblock}{\begin{latin}\centering}{\end{latin}}
+
+% ---------------------------------------------------------------- code
+\lstdefinestyle{verilog}{language=Verilog,basicstyle=\ttfamily\small,keywordstyle=\bfseries,
+  commentstyle=\color{green!45!black},stringstyle=\color{red!60!black},numbers=left,numberstyle=\tiny\color{gray},
+  frame=single,rulecolor=\color{gray!40},breaklines=true,showstringspaces=false,tabsize=4}
+
+% ---------------------------------------------------------------- draft mode
+% \DraftMode{yes}: shows a "پیش‌نویس" stamp on every page and prints the checklist (\checklist) — set {no} before submitting
+\newcommand{\Lab@draft}{no}
+\newcommand{\DraftMode}[1]{\renewcommand{\Lab@draft}{#1}}
+\newcommand{\IfDraft}[2]{\ifdefstring{\Lab@draft}{yes}{#1}{#2}}
+\fancyfoot[R]{\IfDraft{\textcolor{red!70!black}{\UIFont\footnotesize پیش‌نویس}}{}}
+
+% ---------------------------------------------------------------- cover
+% the cover is drawn as a circuit board: the university logo sits on the chip like a CPU die and the
+% board's traces fan out behind the text in light grey (style/board.pdf, vector).
+% \BoardOpacity sets how strong the traces are; \CoverArtfalse in info.tex turns the board off.
+\newif\ifCoverArt \CoverArttrue
+\newcommand{\BoardOpacity}{0.17}
+\newcommand{\Lab@rows}{}
+\newcommand{\Lab@addmember}[2]{\ifdefempty{#1}{}{\appto\Lab@rows{#1 & #2 \\}}}
+\newcommand{\Lab@person}[2]{\ifdefempty{#2}{}{#1: \textbf{#2}\par}}
+\newcommand{\makecover}{%
+  \begin{titlepage}
+  \begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)},x=1mm,y=1mm]
+    \ifCoverArt
+      \begin{scope}\clip (0,0) rectangle (210,297);
+        \node[inner sep=0,anchor=north west,opacity=\BoardOpacity] at (-45.7,314.9)
+          {\includegraphics[width=210mm]{\LabStyleDir board.pdf}};
+      \end{scope}
+    \fi
+    % logo on the chip
+    \IfFileExists{\LabStyleDir logo.png}{%
+      \node[fill=white,rounded corners=1.5mm,inner sep=2.2mm] at (105,255)
+        {\includegraphics[height=24mm]{\LabStyleDir logo.png}};}{}
+  \end{tikzpicture}\par
+  \centering\setstretch{1.15}
+  \vspace*{36mm}
+  {\UIFont\bfseries\Large \University\par}\vspace{1mm}
+  {\UIFont\large \Department\par}
+  \vfill
+  {\UIFont\Large \CourseName\par}\vspace{8mm}
+  {\HeadFont\fontsize{26}{38}\selectfont \DocKind{} آزمایش شماره‌ی \ExpNumber\par}\vspace{4mm}
+  {\HeadFont\fontsize{30}{44}\selectfont \ExpTitle\par}\vspace{3mm}
+  {\large\lr{\EnglishExpTitle}\par}
+  \vfill
+  \renewcommand{\Lab@rows}{}%
+  \Lab@addmember{\MemberAName}{\MemberAID}\Lab@addmember{\MemberBName}{\MemberBID}\Lab@addmember{\MemberCName}{\MemberCID}%
+  {\UIFont\large\ifdefempty{\GroupNumber}{\textbf{اعضای گروه}}{\textbf{گروه شماره‌ی \GroupNumber}}\par}\vspace{3mm}
+  {\UIFont\large\renewcommand{\arraystretch}{1.35}%
+   \begin{tabular}{p{62mm}c}\toprule \textbf{نام و نام خانوادگی} & \textbf{شماره‌ی دانشجویی}\\\midrule \Lab@rows \bottomrule\end{tabular}\par}
+  \vfill
+  {\UIFont\large
+   \Lab@person{استاد درس}{\Professor}%
+   \Lab@person{دستیار آموزشی}{\TA}\vspace{2mm}
+   \Semester\par}
+  \end{titlepage}}
+
+% ---------------------------------------------------------------- checklist
+\newcommand{\checkitem}{\item[\(\square\)]}
+% table of contents on one page: small type, two columns with a rule between them
+\renewcommand{\tableofcontents}{%
+  \section*{\contentsname}%
+  \begingroup\small\singlespacing
+  \setlength{\columnsep}{9mm}\setlength{\columnseprule}{0.4pt}%
+  \let\Lab@lsec\l@section
+  \renewcommand{\l@section}[2]{\addvspace{.6em}{\let\addvspace\@gobble\Lab@lsec{##1}{##2}}}%
+  \setlength{\parskip}{0pt}%
+  \begin{multicols}{2}\@starttoc{toc}\end{multicols}%
+  \endgroup}
+% never break inline formulas across lines
+\relpenalty=10000 \binoppenalty=10000
+\endinput
