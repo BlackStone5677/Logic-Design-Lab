@@ -1,0 +1,281 @@
+% !TEX program = latexmk
+% !TEX options = "%DOC%"
+\documentclass[12pt,a4paper]{article}
+\IfFileExists{style/labstyle.sty}{\def\LabStyleDir{style/}}{%
+  \IfFileExists{../Shared/style/labstyle.sty}{\def\LabStyleDir{../Shared/style/}}{%
+    \def\LabStyleDir{../../../Templates/Shared/style/}}}
+\usepackage[prereport]{\LabStyleDir labstyle}
+\input{info}
+
+\begin{document}
+\makecover
+\tableofcontents
+
+\section{هدف آزمایش}
+طراحی یک ماشین حالت متناهی برای کنترل تلفن راه دور. مدار، سکه‌های ده‌ریالی را می‌شمارد، موجودی را روی دو نمایشگر هفت‌قطعه‌ای نشان می‌دهد، در آغاز و سپس هر دو پالس ساعت هزینه را کم می‌کند و در صورت اتمام موجودی، هشدار و قطع خودکار تماس را کنترل می‌کند~\cite{manual}.
+
+\section{خواستهٔ دستور کار}
+\begin{task}
+خلاصهٔ دستور کار: تلفنی طراحی کنید که فقط سکه‌های ده‌ریالی را بپذیرد و تعداد سکه‌های موجود را بر روی دو نمایشگر هفت‌قطعه‌ای نمایش دهد (حداکثر ۹۹ سکه). به محض برقراری تماس تلفنی ده ریال از میزان موجودی کسر و چراغ نشان‌دهندهٔ تماس تلفنی تا پایان تماس روشن شود. پس از این، به ازای هر \(T_1\) ثانیه، ده ریال از میزان موجودی کسر شود. وقتی موجودی به صفر برسد چراغ هشداردهنده روشن شود. در حین مکالمه و حتی پس از روشن شدن چراغ هشداردهنده امکان افزایش سکه‌ها وجود دارد. در صورتی که \(T_2\) ثانیه پس از روشن شدن هشدار سکه‌ای اضافه نشود، تماس قطع و چراغ هشداردهنده روشن می‌ماند؛ با افزودن سکه پیش از قطع، تماس ادامه می‌یابد و چراغ هشدار خاموش می‌شود.
+\end{task}
+
+در دستور کار، هر پالس مبنا معادل یک ثانیه است. بنابراین \(T_1=2\) پالس و \(T_2=3\) پالس است. واحد موجودی یک سکهٔ ده‌ریالی است و نمایش \lr{03} یعنی \(30\) ریال اعتبار.
+
+\begin{table}[H]\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+نوع & نام سیگنال & معنی \\ \midrule
+ورودی & \lr{\texttt{COIN}} & پالس ورود یک سکهٔ ده‌ریالی \\
+ورودی & \lr{\texttt{CONNECT}} & درخواست برقراری تماس \\
+ورودی & \lr{\texttt{END}} & پایان دادن دستی تماس \\
+ورودی & \lr{\texttt{TICK}} و \lr{\texttt{RESET}} & ساعت یک هرتز و بازنشانی \\
+خروجی & \lr{\texttt{CALL}} & چراغ تماس برقرار است \\
+خروجی & \lr{\texttt{WARN}} & چراغ هشدار کمبود اعتبار \\
+خروجی & \lr{\texttt{D1D0}} & رقم‌های دهگان و یکان موجودی \\
+\bottomrule
+\end{tabular}
+\caption{رابط‌های قابل مشاهدهٔ تلفن راه دور}\label{tab:io}
+\end{table}
+
+\section{مدل رفتاری}
+\subsection{شمارندهٔ اعتبار}
+دو شمارندهٔ سنکرون \lr{\texttt{74LS190}} رقم‌های یکان و دهگان را نگه می‌دارند. هر دو، لبهٔ بالاروندهٔ \lr{\texttt{TICK}} را دریافت می‌کنند و جهتشان با \lr{\texttt{DECREMENT}} تعیین می‌شود. شمارندهٔ دهگان تنها وقتی فعال است که شمارش یکان فعال باشد و پایهٔ \lr{\texttt{TC}} یکان، رسیدن به مرز ۹ در شمارش بالا یا ۰ در شمارش پایین را نشان دهد. گیت‌های \lr{\texttt{74LS32, 74LS02, 74LS08}} صفر بودن دو رقم را تشخیص می‌دهند. گیت \lr{\texttt{74LS21}} عدد \lr{99} را از بیت‌های ۳ و ۰ هر رقم تشخیص می‌دهد. در این حالت، ورود سکه به‌تنهایی موجودی را تغییر نمی‌دهد. اگر درخواست کسر و ورود سکه در یک لبه هم‌زمان باشند، موجودی ثابت می‌ماند.
+
+\subsection{حالت‌های کنترل‌کننده}
+دو فلیپ‌فلاپ \lr{\texttt{74LS74}} خروجی‌های \lr{\texttt{CALL}} و \lr{\texttt{LOCK}} را نگه می‌دارند. سیگنال هشدار از رابطهٔ
+\[
+  \mathrm{WARN}=\mathrm{CALL}\cdot\mathrm{ZERO}+\mathrm{LOCK}
+\]
+به‌دست می‌آید. دو فلیپ‌فلاپ دیگر مقدار قبلی \lr{\texttt{COIN}} و \lr{\texttt{CONNECT}} را نمونه‌برداری می‌کنند. گیت \lr{\texttt{AND}} مقدار جدید کلید را با متمم مقدار نمونه‌برداری‌شده ترکیب می‌کند تا فقط یک درخواست در هر بار تغییر صفر به یک ایجاد شود. فلیپ‌فلاپ پنجم در مکالمه و با اعتبار ناصفر تغییر حالت می‌دهد تا هر دو پالس یک هزینه کم شود. \lr{\texttt{74LS161}} شمارندهٔ مهلت است. بیرون از وضعیت هشدار یا با ورود سکه، مقدار صفر در لبهٔ بعدی بار می‌شود. با دو پالس بدون سکه، بیت \lr{\texttt{Q1}} آن یک می‌شود و لبهٔ سوم، \lr{\texttt{CALL}} را صفر و \lr{\texttt{LOCK}} را یک می‌کند. جدول~\ref{tab:states} وضعیت‌های قابل مشاهده را نشان می‌دهد.
+
+\begin{table}[H]\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+بیت‌ها & حالت & خروجی‌ها & انتقال مهم \\ \midrule
+\lr{00} & \lr{\texttt{IDLE}} & \lr{\texttt{CALL=0, WARN=0}} & \lr{\texttt{START $\to$ TALK}} \\
+\lr{10} & \lr{\texttt{TALK}} & \lr{\texttt{CALL=1, WARN=0}} & \lr{\texttt{END -> IDLE, C=0 -> WARNING}} \\
+\lr{10} & \lr{\texttt{WARNING}} & \lr{\texttt{CALL=1, WARN=1}} & \lr{\texttt{COIN -> TALK, T2 -> LOCKOUT}} \\
+\lr{01} & \lr{\texttt{LOCKOUT}} & \lr{\texttt{CALL=0, WARN=1}} & \lr{\texttt{COIN -> IDLE}} \\
+\bottomrule
+\end{tabular}
+\caption{حالت‌های کنترل تماس و بیت‌های \lr{\texttt{CALL, LOCK}}}\label{tab:states}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=latex,
+  state/.style={draw,rounded corners,minimum width=26mm,minimum height=10mm,align=center,font=\small},
+  edge label/.style={font=\scriptsize,inner sep=2pt,outer sep=0pt}]
+  \node[state] (idle) at (0,0) {\lr{\texttt{IDLE}}};
+  \node[state] (talk) at (7,0) {\lr{\texttt{TALK}}};
+  \node[state] (warn) at (7,-2.6) {\lr{\texttt{WARNING}}};
+  \node[state] (lock) at (0,-2.6) {\lr{\texttt{LOCKOUT}}};
+  \draw[->] ([yshift=2mm]idle.east) -- node[edge label,above]{\lr{\texttt{START / FEE}}} ([yshift=2mm]talk.west);
+  \draw[->] ([yshift=-2mm]talk.west) -- node[edge label,below]{\lr{\texttt{END}}} ([yshift=-2mm]idle.east);
+  \draw[->] ([xshift=4mm]talk.south) -- node[edge label,right]{\lr{\texttt{C=0}}} ([xshift=4mm]warn.north);
+  \draw[->] ([xshift=-4mm]warn.north) -- node[edge label,left]{\lr{\texttt{COIN}}} ([xshift=-4mm]talk.south);
+  \draw[->] (warn.north west) -- node[edge label,above,yshift=2mm]{\lr{\texttt{END}}} (idle.south east);
+  \draw[->] (warn.west) -- node[edge label,below]{\lr{\texttt{T2, no COIN}}} (lock.east);
+  \draw[->] (lock.north) -- node[edge label,left]{\lr{\texttt{COIN}}} (idle.south);
+\end{tikzpicture}
+\caption{نمودار حالت کنترل‌کنندهٔ تلفن راه دور}\label{fig:fsm}
+\end{figure}
+
+\clearpage
+\subsection{معادله‌های منطق کنترل}
+در این معادله‌ها نقطه به معنی «و»، علامت جمع به معنی «یا» و خط بالای متغیر به معنی متمم است. بالانویس \( + \) مقدار بعد از لبهٔ بالاروندهٔ ساعت را نشان می‌دهد.
+
+\paragraph{مرز شمارش و آبشاری کردن دو رقم.}
+\(U_i\) و \(T_i\) به‌ترتیب بیت‌های رقم یکان و دهگان‌اند. بیت‌های ۳ و ۰ در یک رقم معتبر \lr{\texttt{BCD}} تنها برای رقم ۹ هم‌زمان یک‌اند. بنابراین چهار بیت برای تشخیص ۹۹ کافی‌اند. ورودی فعال‌پایین دهگان هم تنها وقتی صفر می‌شود که یکان فعال باشد و \lr{\texttt{TC}} آن مرز مناسب جهت شمارش را نشان دهد. در این رابطه \(\overline{\mathrm{EN}_{10}}\) و \(\overline{\mathrm{EN}_{1}}\) پایه‌های فعال‌پایین دهگان و یکان‌اند و \(\mathrm{TC}_{1}\) خروجی مرز شمارش یکان است.
+\[
+\begin{aligned}
+\mathrm{FULL} &= U_3\cdot U_0\cdot T_3\cdot T_0,\\
+\overline{\mathrm{EN}_{10}} &= \overline{\mathrm{EN}_{1}}+\overline{\mathrm{TC}_{1}}.
+\end{aligned}
+\]
+
+\paragraph{هزینهٔ آغاز تماس و هزینهٔ دوره‌ای.}
+برای هر یک از کلیدهای \lr{\texttt{COIN}} و \lr{\texttt{CONNECT}} که با \(X\) نشان می‌دهیم، فلیپ‌فلاپ نمونهٔ قبلی را نگه می‌دارد و پالس درخواست از \(E_X=X\cdot\overline{X_{\mathrm{prev}}}\) به دست می‌آید. اگر \(P\) بیت فاز هزینه باشد، ورودی فلیپ‌فلاپ فاز در تماس با اعتبار ناصفر متمم \(P\) و در سایر حالات صفر می‌شود. این بازخورد باعث می‌شود هزینهٔ دوره‌ای روی هر دومین لبه اعمال شود. هزینهٔ آغاز تماس از مسیر مستقل \lr{\texttt{START}} می‌آید.
+\[
+\begin{aligned}
+\mathrm{START}&=\overline{\mathrm{CALL}}\cdot\overline{\mathrm{LOCK}}\cdot E_{\mathrm{CONNECT}}
+  \cdot\mathrm{NZ}\cdot\overline{\mathrm{END}},\\
+P^+&=\mathrm{CALL}\cdot\mathrm{NZ}\cdot\overline P,\\
+\mathrm{FEE}&=\mathrm{START}+\mathrm{CALL}\cdot\mathrm{NZ}\cdot P\cdot\overline{\mathrm{END}},\\
+\mathrm{INCREMENT}&=E_{\mathrm{COIN}}\cdot\overline{\mathrm{FULL}}\cdot\overline{\mathrm{FEE}},\\
+\mathrm{DECREMENT}&=\mathrm{FEE}\cdot\overline{E_{\mathrm{COIN}}}.
+\end{aligned}
+\]
+یکان تنها با \lr{\texttt{INCREMENT}} یا \lr{\texttt{DECREMENT}} می‌شمارد. اگر هزینه و سکه هم‌زمان برسند، هر دو فرمان صفر می‌شوند و موجودی ثابت می‌ماند.
+
+\paragraph{پالس سوم و ماندگاری هشدار.}
+\(G\) همان \lr{\texttt{GRACE\_LOAD\_N}} است. در زمان مهلت، \(G=1\) اجازهٔ شمارش می‌دهد. پس از دو پالس، بیت \(Q_1\) شمارنده یک است و روی لبهٔ سوم، اگر سکه یا پایان تماس نرسیده باشد، تماس قطع و قفل ثبت می‌شود.
+\[
+\begin{aligned}
+G&=\mathrm{CALL}\cdot\mathrm{ZERO}\cdot\overline{\mathrm{END}}\cdot\overline{E_{\mathrm{COIN}}},\\
+\mathrm{TIMEOUT}&=G\cdot Q_1,\\
+\mathrm{CALL}^+&=(\mathrm{CALL}+\mathrm{START})\cdot\overline{\mathrm{TIMEOUT}}\cdot\overline{\mathrm{END}},\\
+\mathrm{LOCK}^+&=(\mathrm{LOCK}+\mathrm{TIMEOUT})\cdot\overline{E_{\mathrm{COIN}}}.
+\end{aligned}
+\]
+اگر سکه در همان لبهٔ سوم برسد، \(G\) صفر می‌شود و تماس برقرار می‌ماند. پس از قطع خودکار، \lr{\texttt{LOCK}} هشدار را روشن نگه می‌دارد تا سکهٔ بعدی برسد.
+
+\section{طرح سخت‌افزار}
+در شکل~\ref{fig:blocks} مسیر ورودی‌ها تا شمارنده و نمایشگر آمده است. برای هر رقم، \lr{\texttt{74LS47}} کد چهار بیتی \lr{\texttt{BCD}} را به سیگنال‌های نمایشگر هفت‌قطعه‌ای تبدیل می‌کند.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=latex,
+  box/.style={draw,rounded corners,minimum width=32mm,minimum height=14mm,align=center,font=\small},
+  edge label/.style={font=\scriptsize,inner sep=2pt,outer sep=0pt}]
+  \node[box] (inputs) at (0,0) {\rl{کلیدهای ورودی}\\\lr{\texttt{COIN, CONNECT}}\\\lr{\texttt{END, RESET}}};
+  \node[box] (fsm) at (5.2,0) {\rl{کنترل‌کنندهٔ} \lr{\texttt{FSM}}\\\lr{\texttt{74LS74}}};
+  \node[box] (credit) at (10.8,0) {\rl{شمارندهٔ اعتبار}\\\lr{\texttt{2 x 74LS190}}};
+  \node[box] (timers) at (5.2,-2.6) {\rl{تایمرها}\\\lr{\texttt{T1=2, T2=3}}};
+  \node[box] (display) at (10.8,-2.6) {\rl{نمایشگر هفت‌قطعه‌ای}\\\lr{\texttt{2 x 74LS47}}};
+  \draw[->] (inputs.east) -- (fsm.west);
+  \draw[->] ([yshift=2mm]fsm.east) -- node[edge label,above]{\lr{\texttt{FEE}}} ([yshift=2mm]credit.west);
+  \draw[->] ([yshift=-2mm]credit.west) -- node[edge label,below]{\lr{\texttt{NZ, FULL}}} ([yshift=-2mm]fsm.east);
+  \draw[->] (timers.north) -- (fsm.south);
+  \draw[->] (credit.south) -- node[edge label,right]{\lr{\texttt{BCD}}} (display.north);
+\end{tikzpicture}
+\caption{بلوک‌دیاگرام طرح پیشنهادی}\label{fig:blocks}
+\end{figure}
+
+\begin{table}[H]\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+قطعه & تعداد & کاربرد \\ \midrule
+\lr{\texttt{74LS190}} & ۲ & شمارندهٔ رو به بالا و پایین دو رقم \lr{\texttt{BCD}} \\
+\lr{\texttt{74LS47}} & ۲ & دیکودر \lr{\texttt{BCD}} به هفت‌قطعه‌ای آند مشترک \\
+\lr{\texttt{74LS74}} & ۳ & حالت تماس، تشخیص تغییر ورودی و تقسیم بر دو \\
+\lr{\texttt{74LS161}} & ۱ & شمارش سه پالس مهلت هشدار \\
+\lr{\texttt{74LS02, 74LS04, 74LS08}} & ۱، ۲، ۳ & وارون‌سازی، تشخیص صفر و شرط‌های منطقی \\
+\lr{\texttt{74LS11, 74LS21, 74LS32}} & ۲، ۱، ۳ & منطق حالت بعدی و آشکارسازی سقف اعتبار \\
+\bottomrule
+\end{tabular}
+\caption{تراشه‌های مورد نیاز}\label{tab:chips}
+\end{table}
+
+\section{برنامهٔ آزمون شبیه‌سازی}
+در زمان اجرای شبیه‌سازی، \lr{\texttt{RESET}} ابتدا ماشین را در \lr{\texttt{IDLE}} و نمایشگر را در \lr{00} قرار می‌دهد. جدول~\ref{tab:tests} مسیرهای کلیدی آزمایش را مشخص می‌کند. این جدول خروجی مورد انتظار طراحی است و مبنای مقایسه در اجرای شبیه‌ساز خواهد بود.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{.10\linewidth}p{.47\linewidth}p{.29\linewidth}@{}}
+\toprule
+آزمون & دنبالهٔ ورودی & نتیجهٔ مورد انتظار \\ \midrule
+۱ & سه پالس \lr{\texttt{COIN}} & نمایش \lr{03} با تماس و هشدار خاموش \\
+۲ & \lr{\texttt{CONNECT}} با اعتبار \lr{03} & نمایش \lr{02} و \lr{\texttt{CALL=1}} \\
+۳ & دو پالس \lr{\texttt{TICK}} در تماس & نمایش \lr{01} پس از کسر یک هزینهٔ دوره‌ای \\
+۴ & دو پالس \lr{\texttt{TICK}} دیگر & نمایش \lr{00} و وضعیت \lr{\texttt{CALL=1, WARN=1}} \\
+۵ & یک پالس \lr{\texttt{COIN}} در \lr{\texttt{WARNING}} & نمایش \lr{01} و وضعیت \lr{\texttt{CALL=1, WARN=0}} \\
+۶ & سه پالس \lr{\texttt{TICK}} بدون سکه در حالت \lr{\texttt{WARNING}} & \lr{\texttt{CALL=0}} و \lr{\texttt{WARN=1}} \\
+۷ & یک پالس \lr{\texttt{COIN}} وقتی نمایش \lr{99} است & نمایش همچنان \lr{99} و بدون سرریز \\
+\bottomrule
+\end{tabular}
+\caption{موارد آزمون طراحی}\label{tab:tests}
+\end{table}
+
+\clearpage
+\section{اجرای شبیه‌سازی در پروتئوس}
+پروژهٔ قابل ویرایش \lr{\texttt{Experiment 07 - Payphone Controller.pdsprj}} است. شکل~\ref{fig:proteus-circuit} تصویر محیط پروتئوس هنگام نمایش شماتیک همین پروژه است. مسیرهای سیگنال با سیم رسم شده‌اند؛ نمادهای مشترک فقط برای تغذیه و زمین به‌کار رفته‌اند. بخش شمارش و نمایش در سمت چپ و منطق تماس و مهلت هشدار در سمت راست قرار دارند.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=.98\linewidth,trim=270bp 190bp 228bp 99bp,clip]{proteus-discrete-native-capture.png}
+  \caption{شماتیک سیم‌کشی‌شدهٔ تلفن راه دور در پروتئوس}\label{fig:proteus-circuit}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+قطعه & نقش در شبیه‌سازی & قطعه & نقش در شبیه‌سازی \\ \midrule
+\lr{\texttt{SW1}} & \lr{\texttt{RESET}} & \lr{\texttt{PR1}} & \lr{\texttt{CALL}} \\
+\lr{\texttt{SW2}} & \lr{\texttt{COIN}} & \lr{\texttt{PR2}} & \lr{\texttt{WARN}} \\
+\lr{\texttt{SW3}} & \lr{\texttt{CONNECT}} & \lr{\texttt{PR3}} & \lr{\texttt{LOCK}} \\
+\lr{\texttt{SW4}} & \lr{\texttt{END}} & \lr{\texttt{DS1}} & نمایشگر دهگان \\
+\lr{\texttt{SW5}} & \lr{\texttt{TICK}} & \lr{\texttt{DS2}} & نمایشگر یکان \\
+\bottomrule
+\end{tabular}
+\caption{کلیدها، نشانگرها و رقم‌های پروژهٔ پروتئوس}\label{tab:controls}
+\end{table}
+
+\clearpage
+در شروع شبیه‌سازی، \lr{\texttt{SW1}} را یک و سپس صفر کنید. هر پالس کامل ساعت با تغییر \lr{\texttt{SW5}} از صفر به یک و برگشت به صفر اعمال می‌شود. برای ورود سکه یا درخواست تماس، کلید مربوط را پیش از لبهٔ ساعت یک کنید و تا گذشتن آن لبه نگه دارید. سپس کلید را صفر کنید و برای ثبت صفر، قبل از استفادهٔ بعدی یک پالس ساعت بدهید.
+
+\subsection{نتیجه‌های مشاهده‌شده}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{.58\linewidth}ccc@{}}
+\toprule
+آزمون یا رخداد & نمایش & \lr{\texttt{CALL}} & \lr{\texttt{WARN}} \\ \midrule
+درخواست تماس با موجودی صفر & \lr{00} & \lr{0} & \lr{0} \\
+ورود سه سکه قبل از تماس & \lr{03} & \lr{0} & \lr{0} \\
+برقراری تماس و کسر هزینهٔ اولیه & \lr{02} & \lr{1} & \lr{0} \\
+کسر هزینه پس از دو پالس ساعت & \lr{01} & \lr{1} & \lr{0} \\
+اتمام اعتبار در تماس & \lr{00} & \lr{1} & \lr{1} \\
+ورود سکه در مهلت هشدار & \lr{01} & \lr{1} & \lr{0} \\
+دو پالس بدون سکه پس از اتمام مجدد اعتبار & \lr{00} & \lr{1} & \lr{1} \\
+پالس سوم بدون سکه و قطع تماس & \lr{00} & \lr{0} & \lr{1} \\
+ورود سکه بعد از قطع خودکار & \lr{01} & \lr{0} & \lr{0} \\
+پایان دستی تماس در حالت هشدار & \lr{00} & \lr{0} & \lr{0} \\
+عبور از مرز دهگان با یک سکه & \lr{09 $\to$ 10} & \lr{0} & \lr{0} \\
+کسر هزینهٔ آغاز تماس از ده سکه & \lr{10 $\to$ 09} & \lr{1} & \lr{0} \\
+\bottomrule
+\end{tabular}
+\caption{نتیجه‌های خوانده‌شده از نمایشگرها و نشانگرهای پروتئوس}\label{tab:observed}
+\end{table}
+
+\begin{figure}[H]\centering
+  \begin{subfigure}[b]{.39\linewidth}\centering
+    \includegraphics[height=47mm]{proteus-discrete-warning.png}
+    \caption{در مهلت هشدار}\label{fig:direct-warning}
+  \end{subfigure}
+  \hspace{7mm}
+  \begin{subfigure}[b]{.39\linewidth}\centering
+    \includegraphics[height=47mm]{proteus-discrete-cutoff.png}
+    \caption{پس از پالس سوم هشدار}\label{fig:direct-cutoff}
+  \end{subfigure}
+  \caption{دو نما از شبیه‌سازی. در هر نما رقم‌ها سمت چپ و نشانگرهای تماس، هشدار و قفل از بالا به پایین در سمت راست‌اند.}\label{fig:proteus-warn}
+\end{figure}
+
+حد بالای \lr{99} در آزمون مدل منطقی بررسی شد. آزمون شبیه‌سازی با پالس دستی انجام شد و زمان واقعی و کارکرد برد آزمایشگاهی اندازه‌گیری نشد.
+
+
+
+
+\clearpage
+\subsection{نمای نزدیک سیم‌کشی}
+شکل~\ref{fig:proteus-circuit} کل مدار را یک‌جا نشان می‌دهد. دو نمای زیر بخش‌های بزرگ‌شدهٔ همان تصویر پروتئوس‌اند و در میانهٔ مدار هم‌پوشانی دارند تا بتوان سیم‌های عبوری را در هر دو نما دنبال کرد.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=.88\linewidth,height=.79\textheight,keepaspectratio,trim=270bp 190bp 516bp 99bp,clip]{proteus-discrete-native-capture.png}
+  \caption{نیمهٔ چپ مدار با شمارنده‌های یکان و دهگان، دیکودرها و نمایشگرها}\label{fig:proteus-left-detail}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]\centering
+  \includegraphics[width=.88\linewidth,height=.79\textheight,keepaspectratio,trim=564bp 190bp 228bp 99bp,clip]{proteus-discrete-native-capture.png}
+  \caption{نیمهٔ راست مدار با فلیپ‌فلاپ‌ها، منطق تماس و شمارندهٔ مهلت هشدار}\label{fig:proteus-right-detail}
+\end{figure}
+
+\clearpage
+\subsection{خروجی شماتیک پروتئوس}
+شکل~\ref{fig:proteus-vector} مستقیماً از شماتیک پروتئوس صادر شده است. خطوط و نوشته‌ها حتی با بزرگ‌نمایی فایل \lr{PDF} وضوح خود را حفظ می‌کنند.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=.98\linewidth,height=.78\textheight,keepaspectratio]{proteus-discrete-schematic.pdf}
+  \caption{شماتیک کامل مدار تلفن راه دور، خروجی پروتئوس}\label{fig:proteus-vector}
+\end{figure}
+
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{مراجع}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{manual} دستور کار آزمایشگاه مدار منطقی، دانشکدهٔ مهندسی کامپیوتر، دانشگاه صنعتی شریف، پاییز ۱۳۸۸، ص. ۲۰.
+\bibitem{ds192} \lr{Texas Instruments, \textit{SN74LS190 Synchronous Up/Down Counters}, datasheet.}
+\bibitem{ds47} \lr{Texas Instruments, \textit{SN7447A BCD-to-Seven-Segment Decoders/Drivers}, datasheet.}
+\end{thebibliography}
+
+\input{\LabStyleDir checklist-prereport}
+\end{document}
+
+
+
+
+
+

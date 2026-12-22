@@ -5,6 +5,19 @@ Sharif University of Technology • CE 40206 • Fall 2026
 
 [راهنمای فارسی](#fa) · [English guide](#en) · [Experiments](#experiments) · [Software](#software) · [References](#references)
 
+## Lab and circuit previews
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="Experiments/Experiment%2003/Report/figures/a-board.jpg"><img src="Experiments/Experiment%2003/Report/figures/a-board.jpg" alt="NE555 pulse generator wired on a real breadboard" width="100%"></a><br><b>Experiment 03</b> · Physical breadboard</td>
+    <td width="50%" align="center"><a href="Experiments/Experiment%2002/Report/figures/b-fritzing.png"><img src="Experiments/Experiment%2002/Report/figures/b-fritzing.png" alt="NAND fan-out breadboard wiring in Fritzing" width="100%"></a><br><b>Experiment 02</b> · Fritzing wiring</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Experiments/Experiment%2003/Pre-Report/figures/a-proteus.jpg"><img src="Experiments/Experiment%2003/Pre-Report/figures/a-proteus.jpg" alt="NE555 astable circuit in Proteus" width="100%"></a><br><b>Experiment 03</b> · Proteus schematic</td>
+    <td align="center"><a href="Experiments/Experiment%2010/Pre-Report/figures/logisim-main.png"><img src="Experiments/Experiment%2010/Pre-Report/figures/logisim-main.png" alt="Boolean computer control, memory and logic unit in Logisim" width="100%"></a><br><b>Experiment 10</b> · Logisim computer</td>
+  </tr>
+</table>
+
 <a id="fa"></a>
 
 ## راهنمای فارسی
@@ -28,7 +41,7 @@ Sharif University of Technology • CE 40206 • Fall 2026
 latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-خروجی `main.pdf` کنار سورس ساخته می‌شود. در ساختار `Experiments/Experiment N/Pre-Report/` یا `Report/`، تنظیمات latexmk یک نسخه با نام استاندارد در پوشهٔ آزمایش قرار می‌دهد. خطاها و هشدارهای مهم کامپایل، ارجاعات، تصاویر، فرمول‌ها و چینش راست‌به‌چپ را بررسی کنید؛ صرف ساخته‌شدن PDF نشانهٔ درست بودن گزارش نیست. برای نسخهٔ نهایی، حالت پیش‌نویس را غیرفعال کنید و فایل PDF را بازبینی کنید. پوشهٔ `build/` و فایل‌های موقت را نگه ندارید؛ برای این درس نیازی به ZIP گزارش نیست.
+خروجی `main.pdf` کنار سورس ساخته می‌شود. در ساختار `Experiments/Experiment NN/Pre-Report/` یا `Report/`، تنظیمات latexmk یک نسخه با نام استاندارد در پوشهٔ آزمایش قرار می‌دهد. خطاها و هشدارهای مهم کامپایل، ارجاعات، تصاویر، فرمول‌ها و چینش راست‌به‌چپ را بررسی کنید؛ صرف ساخته‌شدن PDF نشانهٔ درست بودن گزارش نیست. برای نسخهٔ نهایی، حالت پیش‌نویس را غیرفعال کنید و فایل PDF را بازبینی کنید. پوشهٔ `build/` و فایل‌های موقت را نگه ندارید؛ برای این درس نیازی به ZIP گزارش نیست.
 
 اگر می‌خواهید قالب را بیرون از ساختار این مجموعه استفاده کنید، پوشهٔ `Templates/Shared/style/` را با نام `style/` کنار `main.tex` کپی کنید. تغییر فونت یا طراحی سربرگ از یک محل مشترک صورت می‌گیرد و به تمام آزمایش‌ها اعمال می‌شود.
 
@@ -61,7 +74,7 @@ Open a terminal in the folder containing `main.tex`:
 latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The build produces `main.pdf` alongside the source. When built in `Experiments/Experiment N/Pre-Report/` or `Report/`, the local latexmk configuration also copies the PDF to the canonical filename at the experiment root. Turn off draft mode for final documents. Check the compile exit status and log, unresolved references, missing figures, formula placement and readability of mixed Persian/Latin text. Inspect the PDF before submission. Temporary build files are not part of the archive; this course does not require ZIP reports.
+The build produces `main.pdf` alongside the source. When built in `Experiments/Experiment NN/Pre-Report/` or `Report/`, the local latexmk configuration also copies the PDF to the canonical filename at the experiment root. Turn off draft mode for final documents. Check the compile exit status and log, unresolved references, missing figures, formula placement and readability of mixed Persian/Latin text. Inspect the PDF before submission. Temporary build files are not part of the archive; this course does not require ZIP reports.
 
 For standalone use outside the course tree, copy `Templates/Shared/style/` next to `main.tex` as `style/`. Within the tree the shared style and fonts resolve automatically. The reusable style is in one place, so corrections apply consistently to all reports.
 
@@ -78,15 +91,15 @@ For standalone use outside the course tree, copy `Templates/Shared/style/` next 
 
 | Experiment | Topic | Documents | Logisim | Proteus | Fritzing |
 |---|---|---|---:|---:|---:|
-| [1](Experiments/Experiment%201/) | Lab instruments, breadboard, logic levels | Report | 1 | 1 | 4 |
-| [2](Experiments/Experiment%202/) | Logic gates, loading and fan-out | Pre-report, report | 1 | 1 | 2 |
-| [3](Experiments/Experiment%203/) | Pulse generator and propagation delay | Pre-report, report | 1 | 3 | 3 |
-| [4](Experiments/Experiment%204/) | Shift registers | Pre-report, report | 1 | 5 | 4 |
-| [5](Experiments/Experiment%205/) | Counters | Pre-report, report | 1 | 4 | 5 |
-| [6](Experiments/Experiment%206/) | Washing machine controller | Pre-report | 1 | 1 | — |
-| [7](Experiments/Experiment%207/) | Payphone controller | Pre-report | 1 | 1 | — |
-| [8](Experiments/Experiment%208/) | ALU, registers and data bus | Pre-report | 1 | — | — |
-| [9](Experiments/Experiment%209/) | Hardware stack | Pre-report | 1 | — | — |
+| [01](Experiments/Experiment%2001/) | Lab instruments, breadboard, logic levels | Report | 1 | 1 | 4 |
+| [02](Experiments/Experiment%2002/) | Logic gates, loading and fan-out | Pre-report, report | 1 | 1 | 2 |
+| [03](Experiments/Experiment%2003/) | Pulse generator and propagation delay | Pre-report, report | 1 | 3 | 3 |
+| [04](Experiments/Experiment%2004/) | Shift registers | Pre-report, report | 1 | 5 | 4 |
+| [05](Experiments/Experiment%2005/) | Counters | Pre-report, report | 1 | 4 | 5 |
+| [06](Experiments/Experiment%2006/) | Washing machine controller | Pre-report | 1 | 1 | — |
+| [07](Experiments/Experiment%2007/) | Payphone controller | Pre-report | 1 | 1 | — |
+| [08](Experiments/Experiment%2008/) | ALU, registers and data bus | Pre-report | 1 | — | — |
+| [09](Experiments/Experiment%2009/) | Hardware stack | Pre-report | 1 | — | — |
 | [10](Experiments/Experiment%2010/) | Simple Boolean computer | Pre-report | 1 | — | — |
 
 Each experiment contains canonical PDF(s) at its root, named source folders, and applicable editable circuit projects. Missing final reports were not invented. The ten Logisim models have functional digital checks; electrical measurements, Proteus simulations and reconstructed Fritzing wiring are distinguished from actual observations.
