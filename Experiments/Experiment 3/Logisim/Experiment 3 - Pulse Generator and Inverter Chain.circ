@@ -1,0 +1,307 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project source="4.1.0" version="1.0">
+  <lib desc="#Wiring" name="0" />
+  <lib desc="#Gates" name="1" />
+  <lib desc="#Memory" name="2" />
+  <lib desc="#Arithmetic" name="3" />
+  <lib desc="#Plexers" name="4" />
+  <lib desc="#Base" name="5" />
+  <lib desc="#I/O" name="6" />
+  <main name="Fixed_Pulse" />
+  <options />
+  <mappings />
+  <toolbar>
+    <tool lib="5" name="Poke Tool" />
+    <tool lib="5" name="Edit Tool" />
+  </toolbar>
+  <circuit name="Fixed_Pulse">
+    <comp name="Text" loc="(80,40)" lib="5">
+      <a name="text" val="555 fixed pulse: ideal digital equivalent" />
+      <a name="font" val="SansSerif bold 14" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Text" loc="(80,70)" lib="5">
+      <a name="text" val="One notional tick = 1 us; 9 high + 1 low = 100 kHz. Enable ticks; analog RC and thresholds are modeled in Proteus." />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Clock" loc="(150,160)" lib="0">
+      <a name="facing" val="east" />
+      <a name="label" val="NE555" />
+      <a name="highDuration" val="9" />
+      <a name="lowDuration" val="1" />
+      <a name="phaseOffset" val="0" />
+    </comp>
+    <comp name="Pin" loc="(490,160)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="PULSE" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(150,160)" to="(490,160)" />
+  </circuit>
+  <circuit name="Variable_Pulse">
+    <comp name="Text" loc="(80,40)" lib="5">
+      <a name="text" val="555 variable output: three example clock settings" />
+      <a name="font" val="SansSerif bold 14" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Text" loc="(80,70)" lib="5">
+      <a name="text" val="Low interval stays at 1 tick. Select a Clock and edit High Duration (9-49) to explore the 100-20 kHz range." />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Clock" loc="(150,150)" lib="0">
+      <a name="facing" val="east" />
+      <a name="label" val="CLK_P100K" />
+      <a name="highDuration" val="9" />
+      <a name="lowDuration" val="1" />
+      <a name="phaseOffset" val="0" />
+    </comp>
+    <comp name="Pin" loc="(480,150)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="P100K" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(150,150)" to="(480,150)" />
+    <comp name="Text" loc="(630,150)" lib="5">
+      <a name="text" val="9 high, 1 low ticks" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Clock" loc="(150,250)" lib="0">
+      <a name="facing" val="east" />
+      <a name="label" val="CLK_P50K" />
+      <a name="highDuration" val="19" />
+      <a name="lowDuration" val="1" />
+      <a name="phaseOffset" val="0" />
+    </comp>
+    <comp name="Pin" loc="(480,250)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="P50K" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(150,250)" to="(480,250)" />
+    <comp name="Text" loc="(630,250)" lib="5">
+      <a name="text" val="19 high, 1 low ticks" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Clock" loc="(150,350)" lib="0">
+      <a name="facing" val="east" />
+      <a name="label" val="CLK_P20K" />
+      <a name="highDuration" val="49" />
+      <a name="lowDuration" val="1" />
+      <a name="phaseOffset" val="0" />
+    </comp>
+    <comp name="Pin" loc="(480,350)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="P20K" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(150,350)" to="(480,350)" />
+    <comp name="Text" loc="(630,350)" lib="5">
+      <a name="text" val="49 high, 1 low ticks" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+  </circuit>
+  <circuit name="Secondary_Pulse">
+    <comp name="Text" loc="(80,40)" lib="5">
+      <a name="text" val="555 and inverter: short HIGH, long LOW" />
+      <a name="font" val="SansSerif bold 14" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Text" loc="(80,70)" lib="5">
+      <a name="text" val="Input clock = 2 high + 1 low. The inverter swaps the intervals. Tick duration is illustrative, not calibrated analog timing." />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Clock" loc="(150,190)" lib="0">
+      <a name="facing" val="east" />
+      <a name="label" val="NE555" />
+      <a name="highDuration" val="2" />
+      <a name="lowDuration" val="1" />
+      <a name="phaseOffset" val="0" />
+    </comp>
+    <wire from="(150,190)" to="(260,190)" />
+    <wire from="(260,190)" to="(360,190)" />
+    <comp name="NOT Gate" loc="(390,190)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(260,190)" to="(260,120)" />
+    <wire from="(260,120)" to="(560,120)" />
+    <comp name="Pin" loc="(560,120)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="RAW_555" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(390,190)" to="(560,190)" />
+    <comp name="Pin" loc="(560,190)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="INVERTED" />
+      <a name="radix" val="2" />
+    </comp>
+  </circuit>
+  <circuit name="Propagation_Chain">
+    <comp name="Text" loc="(80,40)" lib="5">
+      <a name="text" val="Eleven cascaded 7404 gates: pulse input and two scope points" />
+      <a name="font" val="SansSerif bold 14" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Text" loc="(80,70)" lib="5">
+      <a name="text" val="The clock + source inverter reproduce Part D. VIN and G10 have the same polarity; G11 is inverted. Real ns delay requires Proteus / scope." />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Clock" loc="(120,220)" lib="0">
+      <a name="facing" val="east" />
+      <a name="label" val="NE555" />
+      <a name="highDuration" val="2" />
+      <a name="lowDuration" val="1" />
+      <a name="phaseOffset" val="0" />
+    </comp>
+    <comp name="NOT Gate" loc="(190,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(120,220)" to="(160,220)" />
+    <wire from="(190,220)" to="(230,220)" />
+    <wire from="(230,220)" to="(230,140)" />
+    <wire from="(230,140)" to="(280,140)" />
+    <comp name="Pin" loc="(280,140)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="VIN" />
+      <a name="radix" val="2" />
+    </comp>
+    <comp name="NOT Gate" loc="(300,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(230,220)" to="(270,220)" />
+    <comp name="Text" loc="(277,260)" lib="5">
+      <a name="text" val="1" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="NOT Gate" loc="(370,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(300,220)" to="(340,220)" />
+    <comp name="Text" loc="(347,260)" lib="5">
+      <a name="text" val="2" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="NOT Gate" loc="(440,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(370,220)" to="(410,220)" />
+    <comp name="Text" loc="(417,260)" lib="5">
+      <a name="text" val="3" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="NOT Gate" loc="(510,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(440,220)" to="(480,220)" />
+    <comp name="Text" loc="(487,260)" lib="5">
+      <a name="text" val="4" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="NOT Gate" loc="(580,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(510,220)" to="(550,220)" />
+    <comp name="Text" loc="(557,260)" lib="5">
+      <a name="text" val="5" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="NOT Gate" loc="(650,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(580,220)" to="(620,220)" />
+    <comp name="Text" loc="(627,260)" lib="5">
+      <a name="text" val="6" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="NOT Gate" loc="(720,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(650,220)" to="(690,220)" />
+    <comp name="Text" loc="(697,260)" lib="5">
+      <a name="text" val="7" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="NOT Gate" loc="(790,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(720,220)" to="(760,220)" />
+    <comp name="Text" loc="(767,260)" lib="5">
+      <a name="text" val="8" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="NOT Gate" loc="(860,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(790,220)" to="(830,220)" />
+    <comp name="Text" loc="(837,260)" lib="5">
+      <a name="text" val="9" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="NOT Gate" loc="(930,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(860,220)" to="(900,220)" />
+    <comp name="Text" loc="(907,260)" lib="5">
+      <a name="text" val="10" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <wire from="(930,220)" to="(940,220)" />
+    <wire from="(940,220)" to="(940,140)" />
+    <wire from="(940,140)" to="(990,140)" />
+    <comp name="Pin" loc="(990,140)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="G10" />
+      <a name="radix" val="2" />
+    </comp>
+    <comp name="NOT Gate" loc="(1000,220)" lib="1">
+      <a name="width" val="1" />
+    </comp>
+    <wire from="(940,220)" to="(970,220)" />
+    <comp name="Text" loc="(977,260)" lib="5">
+      <a name="text" val="11" />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <wire from="(1000,220)" to="(1120,220)" />
+    <comp name="Pin" loc="(1120,220)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="G11" />
+      <a name="radix" val="2" />
+    </comp>
+  </circuit>
+</project>
