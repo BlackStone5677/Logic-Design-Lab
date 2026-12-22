@@ -1,0 +1,34 @@
+# Local Windows app launchers and backup files
+*.lnk
+*.url
+*.zip
+*.pdsbak
+*.workspace
+*.DS_Store
+Thumbs.db
+Desktop.ini
+# Local generated build artifacts; keep experiment-root final PDFs.
+**/build/
+**/main.pdf
+*.aux
+*.out
+*.log
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex*
+*.xdv
+*.class
+*.tmp
+*.bak
+**/Project Backups/
+**/Previous Edition - Backup/
+# Local third-party archive and reference PDFs are retained locally.
+Experiments Archive/
+Manuals & Catalogs/*
+!Manuals & Catalogs/README.md
+# Native Proteus files can contain customer identifiers.
+# Review/sanitize with a supported export and explicitly approve before tracking.
+*.pdsprj
+# Private submission/working copies: inspect student numbers, photos and metadata
+# before uploading. The user must approve a public copy; do not force-add originals.
