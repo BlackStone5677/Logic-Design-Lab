@@ -1,0 +1,289 @@
+% !TEX program = latexmk
+% !TEX options = "%DOC%"
+% (the two lines above make VS Code build with XeLaTeX; temporary files go to build/)
+% =====================================================================
+%  پیش‌گزارش آزمایش ۴ — شیفت رجیسترها
+%  قاب‌های خالی = تصویرهای Proteus و Fritzing؛ با همان نامی که در قاب نوشته شده در figures/ بگذارید.
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\IfFileExists{style/labstyle.sty}{\def\LabStyleDir{style/}}{%
+  \IfFileExists{../Shared/style/labstyle.sty}{\def\LabStyleDir{../Shared/style/}}{%
+    \def\LabStyleDir{../../../Templates/Shared/style/}}}
+\usepackage[prereport]{\LabStyleDir labstyle}
+\usepackage{tikz-timing}
+\input{info}
+
+\begin{document}
+\makecover
+\tableofcontents
+
+% =====================================================================
+\section{هدف آزمایش}
+ساخت شیفت رجیستر چهاربیتی، یک بار با فلیپ‌فلاپ و گیت و یک بار با تراشه‌ی \lr{\texttt{7495}}، و استفاده از آن برای شمارنده‌ی جانسون و
+تشخیص دنباله~\cite{manual}.
+
+% =====================================================================
+\section{مبانی نظری}
+\textbf{شیفت رجیستر.} چند فلیپ‌فلاپ \lr{\texttt{D}} که پشت هم بسته شده‌اند و کلاک مشترک دارند. با هر لبه‌ی کلاک، هر فلیپ‌فلاپ مقدار
+فلیپ‌فلاپ قبلی را می‌گیرد و اولی مقدار ورودی سریال را. پس یک بیت بعد از چهار کلاک از اول به آخر رجیستر می‌رسد.
+اگر جلوی ورودی هر فلیپ‌فلاپ یک مالتی‌پلکسر بگذاریم، می‌توانیم انتخاب کنیم که مقدارش از کجا بیاید: از فلیپ‌فلاپ قبلی (شیفت به
+راست)، از فلیپ‌فلاپ بعدی (شیفت به چپ) یا از ورودی موازی (بارگذاری). مدارهای دستور کار (شکل‌های~\ref{fig:man-sr1}
+و~\ref{fig:man-sr2}) همین کار را با گیت‌های \lr{AND} و \lr{OR} انجام می‌دهند.
+
+\textbf{شمارنده‌ی جانسون.} اگر خروجی معکوس آخرین فلیپ‌فلاپ به ورودی سریال برگردد، اگر رجیستر ابتدا به \lr{0000} مقداردهی شود، از سمت
+چپ با یک پر می‌شود و بعد با صفر خالی می‌شود. یک رجیستر چهاربیتی به این شکل هشت حالت دارد.
+
+\textbf{تراشه‌ی \lr{\texttt{7495}}.} یک شیفت رجیستر چهاربیتی آماده است. وقتی پایه‌ی \lr{\texttt{Mode}} صفر باشد، با لبه‌ی پایین‌رونده‌ی \lr{\texttt{CLK1}}
+به راست شیفت می‌دهد (\lr{\texttt{QA}} از ورودی سریال)؛ وقتی یک باشد، با لبه‌ی پایین‌رونده‌ی \lr{\texttt{CLK2}} ورودی‌های موازی \lr{\texttt{A}} تا \lr{\texttt{D}}
+را بار می‌کند~\cite{ds-7495}. شکل~\ref{fig:pin7495} پایه‌های آن را نشان می‌دهد.
+
+\begin{figure}[H]\centering
+\begin{latin}
+\begin{tikzpicture}[font=\sffamily\footnotesize,x=1mm,y=1mm]
+\draw[thick] (0,0) rectangle (24,40);
+\draw (10,40) arc (180:360:2);
+\node at (12,20) [rotate=90] {\texttt{SN7495A}};
+\foreach \n/\l in {1/SER,2/A,3/B,4/C,5/D,6/MODE,7/GND}{
+  \pgfmathsetmacro{\y}{40-5*\n+1}
+  \draw (-4,\y)--(0,\y); \node[left] at (-4,\y) {\n}; \node[right] at (0.5,\y) {\texttt{\l}};}
+\foreach \n/\l in {14/VCC,13/QA,12/QB,11/QC,10/QD,9/CLK1,8/CLK2}{
+  \pgfmathsetmacro{\y}{40-5*(15-\n)+1}
+  \draw (24,\y)--(28,\y); \node[right] at (28,\y) {\n}; \node[left] at (23.5,\y) {\texttt{\l}};}
+\end{tikzpicture}
+\end{latin}
+\caption{پایه‌های تراشه‌ی \lr{\texttt{7495}}~\cite{ds-7495}}\label{fig:pin7495}
+\end{figure}
+
+% =====================================================================
+\section{تراشه‌ها و قطعات}
+\begin{table}[H]\centering
+\begin{tabular}{@{}rcl@{}}
+\toprule
+قطعه & تعداد & کاربرد \\ \midrule
+تراشه‌ی \lr{\texttt{7474}} (دو فلیپ‌فلاپ \lr{\texttt{D}}) & ۲ & چهار فلیپ‌فلاپ شیفت رجیستر (بخش‌های الف تا ج) \\
+تراشه‌ی \lr{\texttt{74157}} (چهار مالتی‌پلکسر ۲ به ۱) & ۱ & جای گیت‌های \lr{AND-OR} شکل‌های ۱ و ۲ \\
+تراشه‌ی \lr{\texttt{7495}} & ۱ & شیفت رجیستر آماده (بخش‌های چ و ح) \\
+تراشه‌ی \lr{\texttt{7486}} (\lr{XOR}) & ۱ & مدار تشخیص دنباله (بخش ح) \\
+تراشه‌ی \lr{\texttt{7408}} (\lr{AND}) & ۱ & مدار تشخیص دنباله (بخش ح) \\
+کلیدها، کلید پالس و \lr{LED}های برد & -- & ورودی‌ها، کلاک دستی و نمایش خروجی‌ها \\ \bottomrule
+\end{tabular}
+\caption{تراشه‌ها و قطعات}\label{tab:chips}
+\end{table}
+کلاک با کلید پالس برد آزمایشگاه یا سیگنال ژنراتور با فرکانس خیلی کم (حدود \SI{1}{\hertz}) داده می‌شود تا تغییر \lr{LED}ها با چشم
+دیده شود. در این گزارش عدد چهاربیتی به ترتیب \lr{\texttt{QA} \texttt{QB} \texttt{QC} \texttt{QD}} نوشته می‌شود.
+
+% =====================================================================
+\section{بخش الف: ساخت شیفت رجیستر}
+\begin{task}
+«مدار شکل (۱) را ببندید.» \quad (طبق تذکر دستور کار، به جای گیت‌های \lr{AND-OR} می‌توان از مالتی‌پلکسر استفاده کرد.)
+\end{task}
+
+\fig[.62\linewidth]{man-sr1.pdf}{\src{دستور کار} شیفت رجیستر یک‌طرفه (شکل ۱ دستور کار)}{fig:man-sr1}
+
+\subsection{طراحی}
+چهار فلیپ‌فلاپ از دو تراشه‌ی \lr{\texttt{7474}} و چهار مالتی‌پلکسر از یک \lr{\texttt{74157}} می‌آیند~\cite{ds-7474,ds-74157}. خروجی هر مالتی‌پلکسر به ورودی \lr{\texttt{D}} یک
+فلیپ‌فلاپ وصل است. ورودی اول هر مالتی‌پلکسر به خروجی فلیپ‌فلاپ قبلی (برای اولی به کلید \lr{\texttt{RS}}) و ورودی دوم آن به ورودی موازی
+(\lr{\texttt{A}} تا \lr{\texttt{D}}) وصل است. پایه‌ی انتخاب \lr{\texttt{74157}} به کلید \lr{\texttt{PE}} وصل است: اگر صفر باشد شیفت و اگر یک باشد بارگذاری انجام
+می‌شود. پایه‌های \lr{\texttt{PRE}} و \lr{\texttt{CLR}} فلیپ‌فلاپ‌ها به یک وصل‌اند و کلاک هر چهار فلیپ‌فلاپ مشترک است. یک \lr{\texttt{74157}} جای هشت گیت
+\lr{AND}، چهار گیت \lr{OR} و یک اینورتر شکل~\ref{fig:man-sr1} را می‌گیرد.
+
+\fig[\linewidth]{a-proteus.jpg}{\src{Proteus} شیفت رجیستر بخش الف تا پ، بعد از بارگذاری \lr{1010} (\lr{\texttt{PE=1}} و یک کلاک)}{fig:a-proteus}
+\fig[\linewidth]{a-fritzing.jpg}{\src{Fritzing} پین‌دیاگرام بخش الف تا پ}{fig:a-fritzing}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+تراشه & سیم‌بندی \\ \midrule
+\lr{U3 (\texttt{74157})} & \lr{1←\texttt{PE}, 2←\texttt{RS}, 3←\texttt{A}, 6←\texttt{B}, 10←\texttt{C}, 13←\texttt{D}, 15←\texttt{GND}} \\ & \lr{5←\texttt{QA}, 11←\texttt{QB}, 14←\texttt{QC}} \\ & \lr{4→U1.2, 7→U2.2, 9→U1.12, 12→U2.12} \\
+\lr{U1, U2 (\texttt{7474})} & \lr{1, 4, 10, 13←\texttt{VCC}; 3, 11←\texttt{CLK}} \\ & \lr{\texttt{QA}=U1.5, \texttt{QB}=U2.5, \texttt{QC}=U1.9, \texttt{QD}=U2.9 (→LED)} \\
+\bottomrule
+\end{tabular}
+\caption{سیم‌بندی بخش الف تا پ (در \lr{\texttt{7474}} پایه‌ی ۷ زمین و ۱۴ تغذیه؛ در \lr{\texttt{74157}} پایه‌ی ۸ زمین و ۱۶ تغذیه، \SI{5}{\volt})}\label{tab:a-wire}
+\end{table}
+
+
+% =====================================================================
+\section{بخش ب: مقدار اولیه}
+\begin{task}
+«با قرار دادن کلیدهای \lr{\texttt{RS}} و \lr{\texttt{PE}} در حالتهای مناسب به مدار مقدار اولیه \lr{1010} بدهید.»
+\end{task}
+کلیدهای موازی روی \lr{\texttt{ABCD=1010}} قرار می‌گیرند و \lr{\texttt{PE}} یک می‌شود. با یک پالس کلاک این مقدار در
+فلیپ‌فلاپ‌ها می‌نشیند. سپس \lr{\texttt{PE}} صفر می‌شود تا مدار برای شیفت آماده باشد. در این مرحله \lr{\texttt{RS}} اهمیتی ندارد.
+
+\begin{expected}
+بعد از یک کلاک، \lr{LED}های خروجی \lr{1010} را نشان می‌دهند و تا وقتی \lr{\texttt{PE}} یک است با کلاک‌های بعدی تغییر نمی‌کنند.
+\end{expected}
+
+% =====================================================================
+\section{بخش پ: شیفت به راست}
+\begin{task}
+«با قرار دادن کلیدهای \lr{\texttt{RS}} و \lr{\texttt{PE}} در حالتهای مناسب، شیفت رجیستری با قابلیت شیفت به سمت راست بسازید.»
+\end{task}
+با \lr{\texttt{PE=0}} هر فلیپ‌فلاپ مقدار فلیپ‌فلاپ قبلی را می‌گیرد و \lr{\texttt{QA}} مقدار کلید \lr{\texttt{RS}} را. اگر از \lr{1010} شروع کنیم و
+\lr{\texttt{RS=0}} باشد، محتوای رجیستر در کلاک‌های بعدی جدول~\ref{tab:shift} می‌شود.
+
+\begin{table}[H]\centering
+\begin{latin}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Clock & \texttt{QA} & \texttt{QB} & \texttt{QC} & \texttt{QD} \\ \midrule
+0 & 1 & 0 & 1 & 0 \\
+1 & 0 & 1 & 0 & 1 \\
+2 & 0 & 0 & 1 & 0 \\
+3 & 0 & 0 & 0 & 1 \\
+4 & 0 & 0 & 0 & 0 \\ \bottomrule
+\end{tabular}
+\end{latin}
+\caption{شیفت به راست از \lr{1010} با \lr{\texttt{RS=0}}}\label{tab:shift}
+\end{table}
+
+\begin{expected}
+با هر کلاک الگوی \lr{LED}ها یک خانه به راست می‌رود و بعد از چهار کلاک مقدار اولیه کامل از \lr{\texttt{QD}} بیرون رفته است. با \lr{\texttt{RS=1}}
+رجیستر بعد از چهار کلاک \lr{1111} می‌شود.
+\end{expected}
+
+% =====================================================================
+\section{بخش ت: شمارنده‌ی جانسون}
+\begin{task}
+«با اتصال \lr{\texttt{Q}'\texttt{D}} به ورودی سریال مدار (\lr{\texttt{RS}})، مدار را به شمارنده جانسون تبدیل کنید و دیاگرام زمانبندی خروجیهای مدار را رسم کنید.»
+\end{task}
+خروجی \lr{\={\texttt{Q}}} فلیپ‌فلاپ چهارم (پایه‌ی ۸ دومین \lr{\texttt{7474}}) به جای کلید \lr{\texttt{RS}} به مالتی‌پلکسر اول وصل می‌شود و \lr{\texttt{PE}} صفر می‌ماند.
+اگر رجیستر اول کار با \lr{\texttt{CLR}} صفر شود، حالت‌ها به ترتیب
+\lr{0000}، \lr{1000}، \lr{1100}، \lr{1110}، \lr{1111}، \lr{0111}، \lr{0011}، \lr{0001} و دوباره \lr{0000} می‌شوند.
+
+\begin{figure}[H]\centering
+\begin{latin}
+\begin{tikztimingtable}[timing/slope=0, timing/coldist=2pt, xscale=2.1, yscale=1.1, thick]
+\texttt{CLK} & L 16{C} \\
+\texttt{QA}  & L 8H 8L \\
+\texttt{QB}  & 3L 8H 6L \\
+\texttt{QC}  & 5L 8H 4L \\
+\texttt{QD}  & 7L 8H 2L \\
+\extracode
+\begin{pgfonlayer}{background}
+\begin{scope}[semitransparent,semithick]
+\vertlines[gray!60]{1,3,...,17}
+\end{scope}
+\end{pgfonlayer}
+\end{tikztimingtable}
+\end{latin}
+\caption{دیاگرام زمان‌بندی شمارنده‌ی جانسون چهاربیتی (شروع از \lr{0000})}\label{fig:johnson}
+\end{figure}
+
+\fig[\linewidth]{t-proteus.jpg}{\src{Proteus} شمارنده‌ی جانسون: \lr{\texttt{Q}'\texttt{D}} با سیم به ورودی سریال برگشته؛ تصویر نمونه از حالت اولیه‌ی \lr{1010} پس از یک کلاک، \lr{1101}؛ برای دنباله‌ی استاندارد از \lr{0000} شروع کنید}{fig:t-proteus}
+
+بخش ت همان سیم‌بندی جدول~\ref{tab:a-wire} است، فقط پایه‌ی ۲ \lr{U3} به جای کلید \lr{\texttt{RS}} به پایه‌ی ۸ \lr{U2} (\lr{\texttt{Q}'\texttt{D}}) وصل می‌شود.
+
+\begin{expected}
+هشت حالت بالا پشت هم تکرار می‌شوند. هر خروجی یک موج مربعی با دوره‌ی هشت کلاک است و هر خروجی یک کلاک از قبلی عقب‌تر است.
+\end{expected}
+
+% =====================================================================
+\section{بخش ج: شیفت رجیستر دوطرفه}
+\begin{task}
+«با اعمال تغییراتی، مدار را به شکل (۲) که شیفت رجیستر دو طرفه است تبدیل کنید.»
+\end{task}
+
+\fig[.62\linewidth]{man-sr2.pdf}{\src{دستور کار} شیفت رجیستر دوطرفه (شکل ۲ دستور کار)}{fig:man-sr2}
+
+\subsection{طراحی}
+فقط سیم‌های ورودی \lr{\texttt{74157}} عوض می‌شوند. ورودی اول هر مالتی‌پلکسر مثل قبل به فلیپ‌فلاپ قبلی وصل است (شیفت به راست) و ورودی
+دوم آن، به جای ورودی موازی، به فلیپ‌فلاپ بعدی (شیفت به چپ). ورودی سریال شیفت به راست به \lr{\texttt{QA}} و ورودی سریال شیفت به چپ به
+\lr{\texttt{QD}} می‌رود. کلید جهت به پایه‌ی انتخاب \lr{\texttt{74157}} وصل است: صفر برای راست و یک برای چپ.
+
+\fig[\linewidth]{j-proteus.jpg}{\src{Proteus} شیفت رجیستر دوطرفه: دو شیفت به راست با \lr{\texttt{SR=1}} و یک شیفت به چپ با \lr{\texttt{SL=0}}؛ نتیجه \lr{1000}}{fig:j-proteus}
+\fig[.94\linewidth]{j-fritzing.jpg}{\src{Fritzing} پین‌دیاگرام بخش ج}{fig:j-fritzing}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+تراشه & سیم‌بندی \\ \midrule
+\lr{U3 (\texttt{74157})} & \lr{1←\texttt{DIR}, 2←\texttt{RS}, 13←\texttt{SL}, 15←\texttt{GND}} \\ & \lr{3←\texttt{QB}, 5←\texttt{QA}, 6←\texttt{QC}, 10←\texttt{QD}, 11←\texttt{QB}, 14←\texttt{QC}} \\ & \lr{4→U1.2, 7→U2.2, 9→U1.12, 12→U2.12} \\
+\bottomrule
+\end{tabular}
+\caption{سیم‌بندی بخش ج (تغذیه و \lr{\texttt{7474}}ها مثل جدول~\ref{tab:a-wire})}\label{tab:j-wire}
+\end{table}
+
+
+\begin{expected}
+با کلید جهت روی صفر، الگو مثل بخش پ به راست می‌رود؛ با کلید روی یک، همان الگو با هر کلاک یک خانه به چپ می‌رود.
+\end{expected}
+
+% =====================================================================
+\section{بخش چ: شیفت رجیستر با \lr{\texttt{7495}}}
+\begin{task}
+«پس از مطالعه کاتالوگ تراشه \lr{\texttt{7495}} یک شیفت رجیستر با قابلیت شیفت به سمت راست بسازید.»
+\end{task}
+پایه‌ی \lr{\texttt{Mode}} (۶) به صفر و کلاک به \lr{\texttt{CLK1}} (۹) وصل می‌شود. ورودی سریال (۱) از یک کلید می‌آید و خروجی‌های \lr{\texttt{QA}} تا \lr{\texttt{QD}}
+(۱۳ تا ۱۰) به \lr{LED}ها می‌روند. برای دادن مقدار اولیه، کلاک به \lr{\texttt{CLK2}} (۸) هم وصل می‌شود؛ با \lr{\texttt{Mode=1}} یک کلاک ورودی‌های
+موازی را بار می‌کند و با \lr{\texttt{Mode=0}} شیفت شروع می‌شود. تراشه با لبه‌ی پایین‌رونده‌ی کلاک کار می‌کند~\cite{ds-7495}.
+
+\fig[.8\linewidth]{ch-proteus.jpg}{\src{Proteus} شیفت رجیستر با \lr{\texttt{7495}}: بارگذاری \lr{1010} و یک شیفت به راست؛ نتیجه \lr{0101}}{fig:ch-proteus}
+\fig[\linewidth]{ch-fritzing.jpg}{\src{Fritzing} پین‌دیاگرام بخش چ}{fig:ch-fritzing}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+تراشه & سیم‌بندی \\ \midrule
+\lr{U1 (\texttt{7495})} & \lr{1←\texttt{SER}, 2–5←\texttt{A}–\texttt{D}, 6←\texttt{MODE}, 8, 9←\texttt{CLK}} \\ & \lr{13→\texttt{QA}, 12→\texttt{QB}, 11→\texttt{QC}, 10→\texttt{QD}} \\
+\bottomrule
+\end{tabular}
+\caption{سیم‌بندی بخش چ (پایه‌ی ۷ زمین، پایه‌ی ۱۴ به \SI{5}{\volt})}\label{tab:ch-wire}
+\end{table}
+
+
+\begin{expected}
+رفتار مدار مثل بخش پ است و جدول~\ref{tab:shift} دوباره دیده می‌شود، با این تفاوت که تغییر \lr{LED}ها با رها کردن کلید پالس (لبه‌ی
+پایین‌رونده) اتفاق می‌افتد.
+\end{expected}
+
+% =====================================================================
+\section{بخش ح: تشخیص دنباله}
+\begin{task}
+«مداری طراحی کنید که بتواند دنباله‌های \lr{0001}، \lr{0010}، \lr{1110}، \lr{1101} را شناسایی کند. مدار باید دائماً به دنبال دنباله بگردد و
+به محض مشاهده یکی از این دنباله‌ها خروجی مدار \lr{1} گردد.»
+\end{task}
+
+\subsection{طراحی}
+ورودی دنباله به ورودی سریال \lr{\texttt{7495}} داده می‌شود. بعد از هر کلاک، چهار بیت آخر در رجیستر هستند: \lr{\texttt{QD}} قدیمی‌ترین و
+\lr{\texttt{QA}} جدیدترین بیت. پس دنباله‌ها به صورت \lr{\texttt{QD} \texttt{QC} \texttt{QB} \texttt{QA}} همان \lr{0001}، \lr{0010}، \lr{1110} و \lr{1101} هستند.
+
+در هر چهار دنباله دو بیت اول (\lr{\texttt{QD}} و \lr{\texttt{QC}}) با هم برابرند و دو بیت آخر (\lr{\texttt{QB}} و \lr{\texttt{QA}}) با هم فرق دارند. برعکس، از ۱۶
+حالت ممکن فقط همین چهار حالت این دو ویژگی را دارند. پس خروجی این است:
+\[
+Y = \overline{Q_D \oplus Q_C}\cdot\left(Q_B \oplus Q_A\right)
+\]
+دو گیت \lr{XOR} از \lr{\texttt{7486}} دو مقایسه را انجام می‌دهند. گیت \lr{XOR} سوم، با یک ورودی وصل به یک، خروجی اولی را معکوس می‌کند و
+یک گیت \lr{AND} از \lr{\texttt{7408}} خروجی نهایی را می‌سازد. چون رجیستر همیشه چهار بیت آخر را نگه می‌دارد، مدار دائماً دنبال دنباله می‌گردد و
+دنباله‌های هم‌پوشان را هم تشخیص می‌دهد.
+
+در شبیه‌سازی به جای \lr{\texttt{7486}} از \lr{\texttt{74LS86}} استفاده شد، چون \lr{\texttt{7486}} در \lr{Proteus} مدل شبیه‌سازی ندارد؛ پایه‌بندی دو تراشه یکسان است.
+
+\fig[\linewidth]{h-proteus.jpg}{\src{Proteus} مدار تشخیص دنباله بعد از ورودی \lr{0,0,0,1}: \lr{\texttt{QDQCQBQA=0001}} و \lr{\texttt{Y=1}}}{fig:h-proteus}
+\fig[\linewidth]{h-fritzing.jpg}{\src{Fritzing} پین‌دیاگرام بخش ح}{fig:h-fritzing}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+تراشه & سیم‌بندی \\ \midrule
+\lr{U1 (\texttt{7495})} & \lr{1←\texttt{SER}, 6←\texttt{GND}, 8, 9←\texttt{CLK}; \texttt{QA}=13, \texttt{QB}=12, \texttt{QC=11}, \texttt{QD=10}} \\
+\lr{U2 (\texttt{7486})} & \lr{9←\texttt{QA}, 10←\texttt{QB}, 12←\texttt{QC}, 13←\texttt{QD}; 1←\texttt{VCC}, 2←U2.11} \\
+\lr{U3 (\texttt{7408})} & \lr{1←U2.3, 2←U2.8, 3→\texttt{Y} (LED)} \\
+\bottomrule
+\end{tabular}
+\caption{سیم‌بندی بخش ح (در همه‌ی تراشه‌ها پایه‌ی ۷ زمین و پایه‌ی ۱۴ به \SI{5}{\volt})}\label{tab:h-wire}
+\end{table}
+
+
+\begin{expected}
+مثلاً با ورودی \lr{0,0,0,1,0}: بعد از کلاک چهارم رجیستر \lr{0001} است و \lr{\texttt{Y=1}} می‌شود؛ با کلاک بعدی رجیستر \lr{0010} است و
+\lr{\texttt{Y}} همچنان یک می‌ماند. سه کلاک اول بعد از روشن کردن مدار به مقدار قبلی رجیستر بستگی دارد و نباید حساب شود.
+\end{expected}
+
+% =====================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{مراجع}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{manual} دستور کار آزمایشگاه مدار منطقی، دانشکده‌ی مهندسی کامپیوتر، دانشگاه صنعتی شریف، پاییز ۱۳۸۸.
+\bibitem{ds-7495} \lr{Texas Instruments, \textit{SN5495A, SN54LS95B, SN7495A, SN74LS95B 4-Bit Parallel-Access Shift Registers}, Catalog SDLS128.}
+\bibitem{ds-7474} \lr{Texas Instruments, \textit{SN7474 Dual D-Type Positive-Edge-Triggered Flip-Flops}, Catalog SDLS119.}
+\bibitem{ds-74157} \lr{Texas Instruments, \textit{SN74157 Quadruple 2-Line to 1-Line Data Selectors/Multiplexers}, Catalog SDLS058.}
+\end{thebibliography}
+
+\input{\LabStyleDir checklist-prereport}
+\end{document}
