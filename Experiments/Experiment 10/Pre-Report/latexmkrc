@@ -1,0 +1,30 @@
+# latexmk settings — mirror latex.sharif.edu (Overleaf): XeLaTeX, SyncTeX,
+# restricted \write18 (TeX Live default), keep going on errors.
+$pdf_mode = 5;                     # 5 = xelatex -> xdvipdfmx
+$xelatex  = 'xelatex -synctex=1 -interaction=nonstopmode -file-line-error %O %S';
+# This document needs XeLaTeX. If VS Code (or anything else) calls latexmk with -pdf / -lualatex,
+# those would run pdfLaTeX / LuaLaTeX and fail - so route them to XeLaTeX as well.
+$pdflatex = 'xelatex -synctex=1 -interaction=nonstopmode -file-line-error %O %S';
+$lualatex = 'xelatex -synctex=1 -interaction=nonstopmode -file-line-error %O %S';
+$out_dir  = '.';                 # the PDF stays next to main.tex (VS Code shows it from there)
+$aux_dir  = 'build';             # every temporary file goes to build/
+$force_mode = 1;                   # like Overleaf's "-f": produce a PDF even with errors
+
+# After every successful build, copy build/main.pdf next to this folder with the
+# CE-SUT standard name.  Layout expected:
+#   Experiments/Experiment 03/Pre-Report/main.tex   ->   Experiments/Experiment 03/Experiment 03 - Pre-Report.pdf
+# In any other folder nothing is copied.
+use File::Copy qw(copy);
+use File::Basename qw(basename dirname);
+use Cwd qw(getcwd abs_path);
+$success_cmd = 'internal copy_report %D';
+sub copy_report {
+    my ($pdf) = @_;
+    my $exp_dir = dirname(abs_path(getcwd()));     # parent of the source folder
+    my $exp     = basename($exp_dir);
+    return 0 unless $exp =~ /^Experiment \d+$/;
+    my $target  = "$exp_dir/$exp - Pre-Report.pdf";
+    if (copy($pdf, $target)) { print "latexmkrc: copied report to '$target'\n"; }
+    else { warn "latexmkrc: could not copy to '$target' (is it open in a PDF viewer?): $!\n"; }
+    return 0;
+}
