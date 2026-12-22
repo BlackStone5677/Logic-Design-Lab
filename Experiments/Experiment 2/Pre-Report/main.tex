@@ -1,0 +1,211 @@
+% !TEX program = latexmk
+% !TEX options = "%DOC%"
+% (the two lines above make VS Code build with XeLaTeX; temporary files go to build/)
+% =====================================================================
+%  پیش‌گزارش آزمایش ۲ — مشخصه‌ی گیت NAND و آشنایی با مفهوم Fan-out
+%  قاب‌های خالی = تصویرهای Proteus و Fritzing؛ با همان نامی که در قاب نوشته شده در figures/ بگذارید.
+%  پیش از تحویل: \DraftMode{no} در info.tex
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\IfFileExists{style/labstyle.sty}{\def\LabStyleDir{style/}}{%
+  \IfFileExists{../Shared/style/labstyle.sty}{\def\LabStyleDir{../Shared/style/}}{%
+    \def\LabStyleDir{../../../Templates/Shared/style/}}}
+\usepackage[prereport]{\LabStyleDir labstyle}
+\input{info}
+
+\begin{document}
+\makecover
+\tableofcontents
+
+% =====================================================================
+\section{هدف آزمایش}
+آشنایی با مشخصه‌ی انتقالی ($V_i$--$V_o$) و مفهوم \lr{Fan-out} در تراشه‌های \lr{TTL}، با استفاده از گیت \lr{NAND} تراشه‌ی \lr{\texttt{7400}}~\cite{manual}.
+
+% =====================================================================
+\section{مبانی نظری}
+\textbf{گیت \lr{NAND}.} خروجی این گیت فقط وقتی صفر است که همه‌ی ورودی‌ها یک باشند: $Y=\overline{A\cdot B}$.
+اگر یکی از ورودی‌ها همیشه یک باشد، گیت مثل اینورتر عمل می‌کند. تراشه‌ی \lr{\texttt{7400}} چهار گیت \lr{NAND} دوورودی از خانواده‌ی \lr{TTL} دارد.
+
+\textbf{مشخصه‌ی انتقالی.} نمودار ولتاژ خروجی برحسب ولتاژ ورودی است و نشان می‌دهد گیت از چه ولتاژی ورودی را صفر یا یک
+می‌فهمد. طبق کاتالوگ \lr{\texttt{7400}}، ورودی کمتر از \SI{0.8}{\volt} صفر و بیشتر از \SI{2}{\volt} یک است، و خروجی یک دست‌کم
+\SI{2.4}{\volt} و خروجی صفر حداکثر \SI{0.4}{\volt} است~\cite{ds-7400}. برای رسم این نمودار از حالت \lr{\texttt{X}-\texttt{Y}} اسیلوسکوپ استفاده
+می‌شود که در آن محور افقی ولتاژ کانال ۱ و محور عمودی ولتاژ کانال ۲ است.
+
+\textbf{\lr{Fan-out}.} بیشترین تعداد ورودی‌هایی که می‌توان به خروجی یک گیت وصل کرد، به‌طوری که سطح‌های ولتاژ خروجی هنوز
+در محدوده‌ی مجاز بمانند. هر ورودی \lr{TTL} مقداری جریان از خروجی قبلی می‌کشد یا به آن می‌دهد، پس هرچه تعداد ورودی‌ها
+بیشتر شود، خروجی بیشتر بار می‌شود.
+
+% =====================================================================
+\section{تراشه‌ها و قطعات}
+\begin{table}[H]\centering
+\begin{tabular}{@{}rcl@{}}
+\toprule
+قطعه & تعداد & کاربرد \\ \midrule
+تراشه‌ی \lr{\texttt{7400}} & ۳ & یک گیت برای آزمایش و ده گیت به‌عنوان بار (بخش ب) \\
+مقاومت \SI{1}{\kilo\ohm} & ۲ & وصل کردن ورودی‌های ثابت به \SI{5}{\volt} \\
+پتانسیومتر \SI{5}{\kilo\ohm} & ۱ & منبع ولتاژ متغیر \\ \bottomrule
+\end{tabular}
+\caption{تراشه‌ها و قطعات}\label{tab:chips}
+\end{table}
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{tikzpicture}[x=6.5mm,y=6.5mm,font=\sffamily\scriptsize]
+  \draw[thick] (0,0) rectangle (8,3);
+  \draw[thick] (0,1.2) arc (-90:90:0.3);
+  \foreach \i/\n in {1/1A,2/1B,3/1Y,4/2A,5/2B,6/2Y,7/GND}{
+    \draw (\i,0) -- (\i,-0.4); \node[below] at (\i,-0.4) {\i}; \node[above] at (\i,0) {\texttt{\n}};}
+  \foreach \i/\p/\n in {1/14/VCC,2/13/4B,3/12/4A,4/11/4Y,5/10/3B,6/9/3A,7/8/3Y}{
+    \draw (\i,3) -- (\i,3.4); \node[above] at (\i,3.4) {\p}; \node[below] at (\i,3) {\texttt{\n}};}
+  \node at (4,1.5) {\normalsize \texttt{7400}};
+\end{tikzpicture}
+\end{ltrblock}
+\caption{نقشه‌ی پایه‌های تراشه‌ی \lr{\texttt{7400}} \cite{ds-7400}}\label{fig:pinout}
+\end{figure}
+
+% =====================================================================
+\section{بخش الف: مشخصه‌ی انتقالی گیت \lr{NAND}}
+\begin{task}
+«یک منبع تغذیه متغیر مطابق روشی که در جلسه قبل شرح داده شد، بسازید. یک ورودی تراشه ۷۴۰۰ را از طریق یک مقاومت یک کیلو اهمی
+به ولتاژ ۵ وصل کنید. ورودی دیگر را به منبع تغذیه متغیری که ساخته اید وصل کنید. با تغییر ولتاژ منبع تغذیه، ولتاژ خروجی را
+مشاهده و ثبت کنید و با استفاده از وضعیت \lr{\texttt{X}-\texttt{Y}} اسکوپ دوکاناله، مشخصه انتقالی (\lr{Vi-Vo}) را رسم کنید. آزمایش را دو بار
+تکرار کنید، یکبار از ولتاژ صفر شروع کنید و تا ولتاژ ۵ ولت افزایش دهید و بار دوم از ولتاژ ۵ ولت شروع کنید و با کاهش ولتاژ
+به سمت صفر بروید. در هر دو بار مشخصه انتقالی را رسم کنید. مشخصه ها را در دو نمودار جداگانه رسم کنید.»
+\end{task}
+
+\subsection{طراحی}
+چون یک ورودی همیشه یک است، $Y=\overline{1\cdot B}=\overline{B}$ و گیت مثل یک گیت \lr{NOT} (اینورتر) کار می‌کند. ورودی $1A$ (پایه‌ی ۱) با
+مقاومت \SI{1}{\kilo\ohm} به \SI{5}{\volt} و ورودی $1B$ (پایه‌ی ۲) به لغزنده‌ی پتانسیومتر وصل می‌شود. در حالت \lr{\texttt{X}-\texttt{Y}}، کانال ۱
+روی پایه‌ی ۲ ($V_i$) و کانال ۲ روی پایه‌ی ۳ ($V_o$) است.
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{circuitikz}[scale=.7,transform shape]
+  \draw (0,0) node[nand port] (g) {};
+  \node[font=\scriptsize] at (g.center) [yshift=-8mm] {$U_1$ (pins 1,2,3)};
+  \draw (g.in 1) -- ++(-1,0) coordinate (a) to[R,l_=$1\,\mathrm{k\Omega}$] ++(0,2.2) node[vcc]{$+5$\,V};
+  \draw (g.in 2) -- ++(-2.6,0) coordinate (b);
+  \draw (b) ++(-1.6,0) coordinate (pc);
+  \draw (pc) ++(0,2) node[vcc]{$+5$\,V} to[pR,n=pot,l_=$5\,\mathrm{k\Omega}$] ++(0,-3.2) node[ground]{};
+  \draw (pot.wiper) -| (b);
+  \draw (b) to[short,*-] ++(0,-1.4) node[below right=-1mm]{CH1 ($V_i$)};
+  \draw (g.out) -- ++(1.4,0) to[short,*-o] ++(1,0) node[right]{$V_o$ $\rightarrow$ CH2};
+  \node[font=\scriptsize] at (4.2,-1.4) {\texttt{VCC} = pin 14, \texttt{GND} = pin 7};
+\end{circuitikz}
+\end{ltrblock}
+\caption{مدار بخش الف}\label{fig:a-circuit}
+\end{figure}
+
+\fig[.5\linewidth]{a-proteus.jpg}{\src{Proteus} شبیه‌سازی بخش الف: ورودی \SI{2.86}{\volt}، خروجی صفر}{fig:a-proteus}
+مدل تراشه‌ی \lr{\texttt{7400}} در \lr{Proteus} دیجیتال است: خروجی آن همیشه یک ولتاژ ایدئال صفر یا \SI{5}{\volt} است و افت ولتاژ داخل
+طبقه‌ی خروجی را مدل نمی‌کند. برای همین در شبیه‌سازی فقط عملکرد منطقی گیت دیده می‌شود (در شکل~\ref{fig:a-proteus} ولت‌متر خروجی
+\SI{0.00}{\volt} نشان می‌دهد) و مقدارهای واقعی خروجی و اثر \lr{Fan-out} را نمی‌توان با آن دید؛ این‌ها فقط در آزمایشگاه اندازه‌گیری می‌شوند.
+
+\fig[.62\linewidth]{a-fritzing.png}{\src{Fritzing} پین‌دیاگرام بخش الف}{fig:a-fritzing}
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{tikzpicture}
+\begin{axis}[width=.55\linewidth,height=3.8cm,xmin=0,xmax=5,ymin=0,ymax=5,grid=major,grid style={black!12},
+    xlabel={$V_i$ (V)},ylabel={$V_o$ (V)},tick label style={font=\small},xtick={0,1,...,5},ytick={0,1,...,5}]
+  \addplot[thick,black] table[x=vi,y=vo]{figures/vtc0-up.dat};
+\end{axis}
+\end{tikzpicture}
+\end{ltrblock}
+\caption{مشخصه‌ی انتقالی مورد انتظار}\label{fig:a-expected}
+\end{figure}
+
+\begin{expected}
+مشخصه‌ی یک گیت \lr{NOT} دیده می‌شود~\cite{manual}: تا حدود \SI{0.7}{\volt} خروجی یک است، حدود \SI{1.4}{\volt} تغییر حالت می‌دهد
+و بعد از آن صفر می‌ماند.
+\end{expected}
+
+% =====================================================================
+\section{بخش ب: اثر \lr{Fan-out}}
+\begin{task}
+«خروجی این گیت \lr{NAND} را به ده گیت مشابه وصل کنید سپس آزمایش مرحله قبل را تکرار کنید و مشخصه انتقالی را با رنگ دیگری
+بر روی مشخصه انتقالی رسم کنید.»
+\end{task}
+
+\subsection{طراحی}
+خروجی گیت آزمایش به یک ورودیِ ده گیت دیگر وصل می‌شود: سه گیت باقی‌مانده‌ی $U_1$، چهار گیت $U_2$ و سه گیت $U_3$.
+ورودی دیگرِ این گیت‌ها با یک مقاومت \SI{1}{\kilo\ohm} به \SI{5}{\volt} می‌رود. طبق کاتالوگ، \lr{Fan-out} تراشه‌ی \lr{\texttt{7400}}
+با در نظر گرفتن هر دو سطح خروجی، برابر $\min(I_{OL}/|I_{IL}|,|I_{OH}|/I_{IH})$ یعنی ۱۰ است~\cite{ds-7400}، پس ده ورودی مشابه بیشترین بار مجاز است.
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{circuitikz}[scale=.68,transform shape]
+  \draw (0,0) node[nand port] (g) {};
+  \node[font=\scriptsize] at (g.center) [yshift=-8mm] {$U_1$ gate 1};
+  \draw (g.in 1) -- ++(-0.6,0) node[left]{$1\,\mathrm{k\Omega}\to+5$\,V};
+  \draw (g.in 2) -- ++(-0.6,0) node[left]{$V_i$};
+  \draw (g.out) -- ++(1,0) coordinate (bus);
+  \draw (bus) to[short,*-] ++(0,2.4) node[above]{$V_o\to$ CH2};
+  \draw (bus) -- ++(0,-2.4);
+  \foreach \y/\t in {2.4/{$U_1$ gates 2--4 ($\times 3$)},0.8/{$U_2$ gates 1--4 ($\times 4$)},-0.8/{$U_3$ gates 1--3 ($\times 3$)}}{
+    \draw (bus|-0,\y) -- ++(2.8,0) node[nand port,anchor=in 1] (l) {};
+    \draw (l.in 2) -- ++(-0.3,0) node[left,font=\scriptsize]{$1\,\mathrm{k\Omega}\to+5$\,V};
+    \node[right,font=\scriptsize] at (l.out) {\t};}
+\end{circuitikz}
+\end{ltrblock}
+\caption{مدار بخش ب}\label{fig:b-circuit}
+\end{figure}
+
+\begin{table}[H]\centering
+\begin{tabular}{@{}rll@{}}
+\toprule
+تراشه & پایه‌های وصل به خروجی (پایه‌ی ۳ از $U_1$) & پایه‌های وصل به مقاومت \\ \midrule
+$U_1$ & ۴، ۹، ۱۲ & ۵، ۱۰، ۱۳ \\
+$U_2$ & ۱، ۴، ۹، ۱۲ & ۲، ۵، ۱۰، ۱۳ \\
+$U_3$ & ۱، ۴، ۹ & ۲، ۵، ۱۰ \\ \bottomrule
+\end{tabular}
+\caption{سیم‌بندی گیت‌های بار (در هر سه تراشه پایه‌ی ۱۴ به \SI{5}{\volt} و پایه‌ی ۷ به زمین)}\label{tab:b-wiring}
+\end{table}
+
+برای این بخش شبیه‌سازی \lr{Proteus} انجام نشد: همان‌طور که در بخش الف گفته شد، مدل \lr{\texttt{7400}} در \lr{Proteus} دیجیتال است
+و خروجی آن با هر تعداد بار همان صفر یا \SI{5}{\volt} ایدئال می‌ماند، پس اثر \lr{Fan-out} در شبیه‌سازی دیده نمی‌شود.
+
+\fig[.62\linewidth]{b-fritzing.png}{\src{Fritzing} پین‌دیاگرام بخش ب}{fig:b-fritzing}
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{tikzpicture}
+\begin{axis}[width=.55\linewidth,height=3.6cm,xmin=0,xmax=5,ymin=0,ymax=5,grid=major,grid style={black!12},
+    xlabel={$V_i$ (V)},ylabel={$V_o$ (V)},tick label style={font=\small},xtick={0,1,...,5},ytick={0,1,...,5},
+    legend style={font=\small,at={(0.97,0.97)},anchor=north east}]
+  \addplot[thick,black] table[x=vi,y=vo]{figures/vtc0-up.dat};
+  \addplot[thick,red!75!black,dashed] table[x=vi,y=vo]{figures/vtc10-up.dat};
+  \legend{no load, 10 gates}
+\end{axis}
+\end{tikzpicture}
+\end{ltrblock}
+\caption{مشخصه‌ی انتقالی مورد انتظار بدون بار و با ده گیت}\label{fig:b-expected}
+\end{figure}
+
+\begin{expected}
+با افزایش \lr{Fan-out} سطح ولتاژ خروجی کاهش پیدا می‌کند~\cite{manual}: سطح یک ممکن است پایین بیاید و سطح صفر کمی بالا برود. مقدار دقیق این تغییرها به تراشه، تغذیه، بار و شرایط اندازه‌گیری بستگی دارد؛ منحنی بالا صرفاً پیش‌بینی شماتیک است.
+\end{expected}
+
+% =====================================================================
+\section{بخش پ: مقایسه}
+\begin{task}
+«مشخصه های انتقالی را مقایسه کنید و علت این تفاوت را بیان کنید. نوع تراشه مورد استفاده خود را نیز ثبت کنید.»
+\end{task}
+وقتی خروجی یک است، هر ورودی \lr{TTL} کمی جریان از آن می‌کشد. این جریان از ترانزیستور و دیود بالایی طبقه‌ی خروجی
+می‌گذرد و با ده بار، افت ولتاژ روی آن‌ها بیشتر می‌شود؛ پس سطح یک پایین می‌آید.
+
+وقتی خروجی صفر است، جهت جریان برعکس است: هر ورودی حدود \SI{1.6}{\milli\ampere} به خروجی می‌دهد و ترانزیستور پایینی
+باید جریان همه‌ی ورودی‌ها را به زمین ببرد. با ده بار این جریان به \SI{16}{\milli\ampere} می‌رسد و ولتاژ دو سر ترانزیستور
+روشن ($V_{CE(sat)}$) با جریان زیاد می‌شود؛ برای همین سطح صفر هم کمی بالا می‌رود. کاتالوگ هم $V_{OL}$ را با همین جریان
+\SI{16}{\milli\ampere} حداکثر \SI{0.4}{\volt} داده است~\cite{ds-7400}.
+نوع تراشه در جلسه‌ی آزمایش ثبت می‌شود.
+
+% =====================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{مراجع}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{manual} دستور کار آزمایشگاه مدار منطقی، دانشکده‌ی مهندسی کامپیوتر، دانشگاه صنعتی شریف، پاییز ۱۳۸۸.
+\bibitem{ds-7400} \lr{Texas Instruments, \textit{SNx400, SNx4LS00, and SNx4S00 Quadruple 2-Input Positive-NAND Gates}, Catalog SDLS025D.}
+\end{thebibliography}
+
+\input{\LabStyleDir checklist-prereport}
+\end{document}

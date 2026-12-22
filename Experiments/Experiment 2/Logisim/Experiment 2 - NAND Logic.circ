@@ -1,0 +1,306 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project source="4.1.0" version="1.0">
+  <lib desc="#Wiring" name="0" />
+  <lib desc="#Gates" name="1" />
+  <lib desc="#Memory" name="2" />
+  <lib desc="#Arithmetic" name="3" />
+  <lib desc="#Plexers" name="4" />
+  <lib desc="#Base" name="5" />
+  <lib desc="#I/O" name="6" />
+  <main name="NAND_Logic" />
+  <options />
+  <mappings />
+  <toolbar>
+    <tool lib="5" name="Poke Tool" />
+    <tool lib="5" name="Edit Tool" />
+  </toolbar>
+  <circuit name="NAND_Logic">
+    <comp name="Text" loc="(80,50)" lib="5">
+      <a name="text" val="7400 logic-only companion | not a voltage or fan-out simulation" />
+      <a name="font" val="SansSerif bold 14" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Pin" loc="(80,150)" lib="0">
+      <a name="type" val="input" />
+      <a name="facing" val="east" />
+      <a name="width" val="1" />
+      <a name="label" val="A" />
+      <a name="radix" val="2" />
+    </comp>
+    <comp name="Pin" loc="(80,240)" lib="0">
+      <a name="type" val="input" />
+      <a name="facing" val="east" />
+      <a name="width" val="1" />
+      <a name="label" val="B" />
+      <a name="radix" val="2" />
+    </comp>
+    <comp name="Constant" loc="(200,350)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <comp name="NAND Gate" loc="(460,170)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="NAND Gate" loc="(460,340)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(720,170)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="NAND" />
+      <a name="radix" val="2" />
+    </comp>
+    <comp name="Pin" loc="(720,340)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="NOT_B" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(80,240)" to="(90,240)" />
+    <wire from="(90,190)" to="(90,240)" />
+    <wire from="(90,190)" to="(390,190)" />
+    <wire from="(390,190)" to="(400,190)" />
+    <wire from="(390,190)" to="(390,360)" />
+    <wire from="(390,360)" to="(400,360)" />
+    <wire from="(80,150)" to="(400,150)" />
+    <wire from="(460,170)" to="(720,170)" />
+    <wire from="(460,340)" to="(720,340)" />
+    <wire from="(200,320)" to="(200,350)" />
+    <wire from="(200,320)" to="(400,320)" />
+  </circuit>
+  <circuit name="Fanout_10">
+    <comp name="Text" loc="(80,40)" lib="5">
+      <a name="text" val="7400 NAND: ten identical logical loads" />
+      <a name="font" val="SansSerif bold 14" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Text" loc="(80,70)" lib="5">
+      <a name="text" val="Ideal fan-out demonstration only. Each receiving gate has its other input tied HIGH; use Proteus for electrical loading." />
+      <a name="font" val="SansSerif plain 11" />
+      <a name="halign" val="left" />
+    </comp>
+    <comp name="Pin" loc="(90,150)" lib="0">
+      <a name="type" val="input" />
+      <a name="facing" val="east" />
+      <a name="width" val="1" />
+      <a name="label" val="A" />
+      <a name="radix" val="2" />
+    </comp>
+    <comp name="Pin" loc="(90,190)" lib="0">
+      <a name="type" val="input" />
+      <a name="facing" val="east" />
+      <a name="width" val="1" />
+      <a name="label" val="B" />
+      <a name="radix" val="2" />
+    </comp>
+    <comp name="NAND Gate" loc="(300,170)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <wire from="(90,150)" to="(240,150)" />
+    <wire from="(90,190)" to="(240,190)" />
+    <wire from="(300,170)" to="(390,170)" />
+    <wire from="(390,170)" to="(390,110)" />
+    <wire from="(390,110)" to="(700,110)" />
+    <comp name="Pin" loc="(700,110)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="SOURCE_N" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(390,170)" to="(510,170)" />
+    <comp name="Constant" loc="(440,210)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <wire from="(440,210)" to="(510,210)" />
+    <comp name="NAND Gate" loc="(570,190)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(700,190)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="LOAD01" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(570,190)" to="(700,190)" />
+    <wire from="(390,170)" to="(390,250)" />
+    <wire from="(390,250)" to="(510,250)" />
+    <comp name="Constant" loc="(440,290)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <wire from="(440,290)" to="(510,290)" />
+    <comp name="NAND Gate" loc="(570,270)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(700,270)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="LOAD02" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(570,270)" to="(700,270)" />
+    <wire from="(390,250)" to="(390,330)" />
+    <wire from="(390,330)" to="(510,330)" />
+    <comp name="Constant" loc="(440,370)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <wire from="(440,370)" to="(510,370)" />
+    <comp name="NAND Gate" loc="(570,350)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(700,350)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="LOAD03" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(570,350)" to="(700,350)" />
+    <wire from="(390,330)" to="(390,410)" />
+    <wire from="(390,410)" to="(510,410)" />
+    <comp name="Constant" loc="(440,450)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <wire from="(440,450)" to="(510,450)" />
+    <comp name="NAND Gate" loc="(570,430)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(700,430)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="LOAD04" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(570,430)" to="(700,430)" />
+    <wire from="(390,410)" to="(390,490)" />
+    <wire from="(390,490)" to="(510,490)" />
+    <comp name="Constant" loc="(440,530)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <wire from="(440,530)" to="(510,530)" />
+    <comp name="NAND Gate" loc="(570,510)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(700,510)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="LOAD05" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(570,510)" to="(700,510)" />
+    <wire from="(390,490)" to="(390,570)" />
+    <wire from="(390,570)" to="(510,570)" />
+    <comp name="Constant" loc="(440,610)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <wire from="(440,610)" to="(510,610)" />
+    <comp name="NAND Gate" loc="(570,590)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(700,590)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="LOAD06" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(570,590)" to="(700,590)" />
+    <wire from="(390,570)" to="(390,650)" />
+    <wire from="(390,650)" to="(510,650)" />
+    <comp name="Constant" loc="(440,690)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <wire from="(440,690)" to="(510,690)" />
+    <comp name="NAND Gate" loc="(570,670)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(700,670)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="LOAD07" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(570,670)" to="(700,670)" />
+    <wire from="(390,650)" to="(390,730)" />
+    <wire from="(390,730)" to="(510,730)" />
+    <comp name="Constant" loc="(440,770)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <wire from="(440,770)" to="(510,770)" />
+    <comp name="NAND Gate" loc="(570,750)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(700,750)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="LOAD08" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(570,750)" to="(700,750)" />
+    <wire from="(390,730)" to="(390,810)" />
+    <wire from="(390,810)" to="(510,810)" />
+    <comp name="Constant" loc="(440,850)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <wire from="(440,850)" to="(510,850)" />
+    <comp name="NAND Gate" loc="(570,830)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(700,830)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="LOAD09" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(570,830)" to="(700,830)" />
+    <wire from="(390,810)" to="(390,890)" />
+    <wire from="(390,890)" to="(510,890)" />
+    <comp name="Constant" loc="(440,930)" lib="0">
+      <a name="width" val="1" />
+      <a name="value" val="0x1" />
+    </comp>
+    <wire from="(440,930)" to="(510,930)" />
+    <comp name="NAND Gate" loc="(570,910)" lib="1">
+      <a name="width" val="1" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp name="Pin" loc="(700,910)" lib="0">
+      <a name="type" val="output" />
+      <a name="facing" val="west" />
+      <a name="width" val="1" />
+      <a name="label" val="LOAD10" />
+      <a name="radix" val="2" />
+    </comp>
+    <wire from="(570,910)" to="(700,910)" />
+  </circuit>
+</project>

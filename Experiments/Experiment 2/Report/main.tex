@@ -1,0 +1,282 @@
+% !TEX program = latexmk
+% !TEX options = "%DOC%"
+% (the two lines above make VS Code build with XeLaTeX; temporary files go to build/)
+% =====================================================================
+%  گزارش کار آزمایش ۲ — مشخصه‌ی گیت NAND و آشنایی با مفهوم Fan-out
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\IfFileExists{style/labstyle.sty}{\def\LabStyleDir{style/}}{%
+  \IfFileExists{../Shared/style/labstyle.sty}{\def\LabStyleDir{../Shared/style/}}{%
+    \def\LabStyleDir{../../../Templates/Shared/style/}}}
+\usepackage[report]{\LabStyleDir labstyle}
+\input{info}
+\usepgfplotslibrary{groupplots}
+
+\begin{document}
+\makecover
+\tableofcontents
+
+% =====================================================================
+\section*{چکیده}
+\addcontentsline{toc}{section}{چکیده}
+\begin{abstractbox}
+در این آزمایش یک گیت \lr{NAND} از تراشه‌ی \lr{\texttt{74LS00}} به‌صورت گیت \lr{NOT} بسته شد و مشخصه‌ی انتقالی آن با حالت \lr{\texttt{X}-\texttt{Y}}
+اسیلوسکوپ مشاهده شد. سپس خروجی گیت به ده گیت مشابه وصل شد و مشخصه‌ی انتقالی دوباره بررسی و با حالت بدون بار مقایسه شد
+تا اثر \lr{Fan-out} دیده شود.
+\end{abstractbox}
+
+% =====================================================================
+\section{مقدمه}
+\subsection{هدف آزمایش}
+آشنایی با مشخصه‌ی انتقالی ($V_i$--$V_o$) و مفهوم \lr{Fan-out} در تراشه‌های \lr{TTL}، با استفاده از گیت \lr{NAND}~\cite{manual}.
+
+\subsection{مبانی نظری}
+\textbf{گیت \lr{NAND}.} خروجی این گیت فقط وقتی صفر است که همه‌ی ورودی‌ها یک باشند: $Y=\overline{A\cdot B}$.
+اگر یکی از ورودی‌ها همیشه یک باشد، گیت مثل اینورتر عمل می‌کند. تراشه‌های \lr{\texttt{7400}} و \lr{\texttt{74LS00}} چهار گیت \lr{NAND} دوورودی
+از خانواده‌ی \lr{TTL} دارند و پایه‌بندی هر دو یکسان است.
+
+\textbf{مشخصه‌ی انتقالی.} نمودار ولتاژ خروجی برحسب ولتاژ ورودی است و نشان می‌دهد گیت از چه ولتاژی ورودی را صفر یا یک
+می‌فهمد. طبق کاتالوگ، ورودی کمتر از \SI{0.8}{\volt} صفر و بیشتر از \SI{2}{\volt} یک است، و خروجی یک دست‌کم
+\SI{2.4}{\volt} (برای \lr{\texttt{74LS00}}، \SI{2.7}{\volt}) و خروجی صفر حداکثر \SI{0.4}{\volt} (برای \lr{\texttt{74LS00}}، \SI{0.5}{\volt}) است~\cite{ds-7400}.
+برای رسم این نمودار از حالت \lr{\texttt{X}-\texttt{Y}} اسیلوسکوپ استفاده می‌شود که در آن محور افقی ولتاژ کانال ۱ و محور عمودی ولتاژ کانال ۲ است.
+
+\textbf{\lr{Fan-out}.} بیشترین تعداد ورودی‌هایی که می‌توان به خروجی یک گیت وصل کرد، به‌طوری که سطح‌های ولتاژ خروجی هنوز
+در محدوده‌ی مجاز بمانند. هر ورودی \lr{TTL} مقداری جریان از خروجی قبلی می‌کشد یا به آن می‌دهد، پس هرچه تعداد ورودی‌ها
+بیشتر شود، خروجی بیشتر بار می‌شود. طبق کاتالوگ، \lr{Fan-out} تراشه‌ی \lr{\texttt{7400}} برابر ۱۰ و تراشه‌ی \lr{\texttt{74LS00}} برابر ۲۰ است~\cite{ds-7400}.
+
+% =====================================================================
+\section{وسایل و قطعات}
+\begin{table}[H]\centering
+\begin{tabular}{@{}rcl@{}}
+\toprule
+قطعه & تعداد & کاربرد \\ \midrule
+تراشه‌ی \lr{\texttt{SN74LS00N}} & ۳ & یک گیت برای آزمایش و ده گیت به‌عنوان بار (بخش ب) \\
+مقاومت \SI{1}{\kilo\ohm} & ۲ & وصل کردن ورودی‌های ثابت به \SI{5}{\volt} \\
+پتانسیومتر & ۱ & منبع ولتاژ متغیر \\
+منبع تغذیه \lr{ARMA APS-332} و اسیلوسکوپ & ۱ & تغذیه و اندازه‌گیری \\ \bottomrule
+\end{tabular}
+\caption{وسایل و قطعات}\label{tab:chips}
+\end{table}
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{tikzpicture}[x=6.5mm,y=6.5mm,font=\sffamily\scriptsize]
+  \draw[thick] (0,0) rectangle (8,3);
+  \draw[thick] (0,1.2) arc (-90:90:0.3);
+  \foreach \i/\n in {1/1A,2/1B,3/1Y,4/2A,5/2B,6/2Y,7/GND}{
+    \draw (\i,0) -- (\i,-0.4); \node[below] at (\i,-0.4) {\i}; \node[above] at (\i,0) {\texttt{\n}};}
+  \foreach \i/\p/\n in {1/14/VCC,2/13/4B,3/12/4A,4/11/4Y,5/10/3B,6/9/3A,7/8/3Y}{
+    \draw (\i,3) -- (\i,3.4); \node[above] at (\i,3.4) {\p}; \node[below] at (\i,3) {\texttt{\n}};}
+  \node at (4,1.5) {\normalsize \texttt{74LS00}};
+\end{tikzpicture}
+\end{ltrblock}
+\caption{نقشه‌ی پایه‌های تراشه‌ی \lr{\texttt{74LS00}} \cite{ds-7400}}\label{fig:pinout}
+\end{figure}
+
+\fig[.5\linewidth]{a-supply.jpg}{\src{عکس} منبع تغذیه روی \SI{5}{\volt}}{fig:supply}
+
+% =====================================================================
+\section{بخش الف: مشخصه‌ی انتقالی گیت \lr{NAND}}
+\begin{task}
+«یک منبع تغذیه متغیر مطابق روشی که در جلسه قبل شرح داده شد، بسازید. یک ورودی تراشه ۷۴۰۰ را از طریق یک مقاومت یک کیلو اهمی
+به ولتاژ ۵ وصل کنید. ورودی دیگر را به منبع تغذیه متغیری که ساخته اید وصل کنید. با تغییر ولتاژ منبع تغذیه، ولتاژ خروجی را
+مشاهده و ثبت کنید و با استفاده از وضعیت \lr{\texttt{X}-\texttt{Y}} اسکوپ دوکاناله، مشخصه انتقالی (\lr{Vi-Vo}) را رسم کنید. آزمایش را دو بار
+تکرار کنید، یکبار از ولتاژ صفر شروع کنید و تا ولتاژ ۵ ولت افزایش دهید و بار دوم از ولتاژ ۵ ولت شروع کنید و با کاهش ولتاژ
+به سمت صفر بروید. در هر دو بار مشخصه انتقالی را رسم کنید. مشخصه ها را در دو نمودار جداگانه رسم کنید.»
+\end{task}
+
+\subsection{روش}
+چون یک ورودی همیشه یک است، $Y=\overline{1\cdot B}=\overline{B}$ و گیت مثل یک گیت \lr{NOT} کار می‌کند. ورودی $1A$ (پایه‌ی ۱) با
+مقاومت \SI{1}{\kilo\ohm} به \SI{5}{\volt} و ورودی $1B$ (پایه‌ی ۲) به لغزنده‌ی پتانسیومتر وصل شد. ابتدا با چرخاندن پتانسیومتر، ولتاژ خروجی گیت (پایه‌ی ۳) با اسیلوسکوپ در حالت عادی خوانده شد؛ مقدار آن بین \SI{0}{\volt}
+و \SI{4.96}{\volt} تغییر کرد (شکل~\ref{fig:a-vin}). سپس اسیلوسکوپ در حالت
+\lr{\texttt{X}-\texttt{Y}} قرار گرفت؛ کانال ۱ روی پایه‌ی ۲ ($V_i$) و کانال ۲ روی پایه‌ی ۳ ($V_o$)، هر دو با مقیاس \SI{5}{\volt/div}.
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{circuitikz}[scale=.7,transform shape]
+  \draw (0,0) node[nand port] (g) {};
+  \node[font=\scriptsize] at (g.center) [yshift=-8mm] {$U_1$ (pins 1,2,3)};
+  \draw (g.in 1) -- ++(-1,0) coordinate (a) to[R,l_=$1\,\mathrm{k\Omega}$] ++(0,2.2) node[vcc]{$+5$\,V};
+  \draw (g.in 2) -- ++(-2.6,0) coordinate (b);
+  \draw (b) ++(-1.6,0) coordinate (pc);
+  \draw (pc) ++(0,2) node[vcc]{$+5$\,V} to[pR,n=pot] ++(0,-3.2) node[ground]{};
+  \draw (pot.wiper) -| (b);
+  \draw (b) to[short,*-] ++(0,-1.4) node[below right=-1mm]{CH1 ($V_i$)};
+  \draw (g.out) -- ++(1.4,0) to[short,*-o] ++(1,0) node[right]{$V_o$ $\rightarrow$ CH2};
+  \node[font=\scriptsize] at (4.2,-1.4) {\texttt{VCC} = pin 14, \texttt{GND} = pin 7};
+\end{circuitikz}
+\end{ltrblock}
+\caption{مدار بخش الف}\label{fig:a-circuit}
+\end{figure}
+
+\twofig[52mm]{a-fritzing.png}{\lr{Fritzing}}{a-xy-board.jpg}{مدار بسته‌شده}
+       {\src{عکس} پین‌دیاگرام و مدار بخش الف}{fig:a-board}
+
+\begin{figure}[H]\centering
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{a-vin-0.jpg}\caption{\lr{0.00 V}}\end{subfigure}\hfill
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{a-vin-1.jpg}\caption{\lr{2.24 V}}\end{subfigure}\hfill
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{a-vin-2.jpg}\caption{\lr{3.04 V}}\end{subfigure}\hfill
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{a-vin-3.jpg}\caption{\lr{4.96 V}}\end{subfigure}
+\caption{\src{اسیلوسکوپ} ولتاژ خروجی گیت \lr{NAND} (مقدار \lr{Mean}) در چند وضعیت پتانسیومتر}\label{fig:a-vin}
+\end{figure}
+
+\subsection{نتایج}
+پتانسیومتر یک بار از صفر به سمت \SI{5}{\volt} و یک بار برعکس چرخانده شد و از صفحه‌ی اسیلوسکوپ فیلم گرفته شد.
+شکل~\ref{fig:a-xy} چند فریم از این فیلم است: در ابتدا نقطه بالا (خروجی یک) است، در ناحیه‌ی گذار پایین می‌آید و در انتها روی
+محور افقی (خروجی صفر) قرار می‌گیرد.
+
+\begin{figure}[H]\centering
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{a-xy-2.jpg}\caption{}\end{subfigure}\hfill
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{a-xy-3.jpg}\caption{}\end{subfigure}\hfill
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{a-xy-5.jpg}\caption{}\end{subfigure}\hfill
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{a-xy-6.jpg}\caption{}\end{subfigure}
+\caption{\src{اسیلوسکوپ، حالت \lr{\texttt{X}-\texttt{Y}}} حرکت نقطه روی مشخصه‌ی انتقالی با چرخاندن پتانسیومتر (\SI{5}{\volt/div})}\label{fig:a-xy}
+\end{figure}
+
+برای رسم مشخصه، فیلم فریم‌به‌فریم (۴ فریم در ثانیه) بررسی شد. در هر فریم مرکز صفحه و فاصله‌ی خانه‌ها از روی خطوط شبکه
+و جای نقطه پیدا شد و با مقیاس \SI{5}{\volt/div} به ولتاژ تبدیل شد. چون در حالت \lr{\texttt{X}-\texttt{Y}} نقطه در هر دو جهت چرخاندن روی
+یک مسیر حرکت کرد، نقطه‌های دو جهت روی هم افتادند؛ شکل~\ref{fig:a-vtc} هر دو جهت را جداگانه نشان می‌دهد.
+دقت خواندن به دلیل مقیاس \SI{5}{\volt/div} حدود $\pm\SI{0.3}{\volt}$ است.
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=14mm},
+    width=.47\linewidth,height=4.6cm,xmin=0,xmax=5,ymin=-0.5,ymax=5.5,grid=major,grid style={black!12},
+    xlabel={$V_i$ (V)},ylabel={$V_o$ (V)},tick label style={font=\small},xtick={0,1,...,5},ytick={0,1,...,5}]
+  \nextgroupplot[title={\small $0 \rightarrow 5$ V}]
+    \addplot[only marks,mark=*,mark size=0.6pt,black!35] table[x=vi,y=vo]{figures/pts-a.dat};
+    \addplot[thick,black] table[x=vi,y=vo]{figures/vtc-a.dat};
+  \nextgroupplot[title={\small $5 \rightarrow 0$ V}]
+    \addplot[only marks,mark=*,mark size=0.6pt,black!35] table[x=vi,y=vo]{figures/pts-a.dat};
+    \addplot[thick,black] table[x=vi,y=vo]{figures/vtc-a.dat};
+\end{groupplot}
+\end{tikzpicture}
+\end{ltrblock}
+\caption{مشخصه‌ی انتقالی اندازه‌گیری‌شده (نقطه‌های خاکستری: داده‌ی فریم‌ها؛ خط: منحنی میانگین)}\label{fig:a-vtc}
+\end{figure}
+
+\subsection{تحلیل}
+\begin{table}[H]\centering
+\begin{tabular}{@{}rcc@{}}
+\toprule
+ & اندازه‌گیری & کاتالوگ \lr{\texttt{74LS00}} \\ \midrule
+$V_{OH}$ & \SI{4.86}{\volt} & $\geq\SI{2.7}{\volt}$ \\
+$V_{OL}$ & حدود \SI{0}{\volt} & $\leq\SI{0.5}{\volt}$ \\
+ناحیه‌ی گذار ($V_i$) & \SI{2.1}{\volt} تا \SI{2.8}{\volt} & $V_{IL}\leq\SI{0.8}{\volt}$، $V_{IH}\geq\SI{2}{\volt}$ \\ \bottomrule
+\end{tabular}
+\caption{مقادیر خوانده‌شده از مشخصه‌ی انتقالی بخش الف}\label{tab:a-res}
+\end{table}
+مشخصه همان شکل مورد انتظار گیت \lr{NOT} را دارد و دو جهت چرخاندن روی یک منحنی افتادند، یعنی در حد دقت این اندازه‌گیری پسماندی قابل تشخیص نبود.
+سطح‌های خروجی در محدوده‌ی مجاز کاتالوگ‌اند. سطوح تضمین‌شده‌ی ورودی کاتالوگ، آستانه‌ی دقیق تغییر حالت نیستند. ناحیه‌ی گذار خوانده‌شده دیرتر از انتظار است؛ با مقیاس \SI{5}{\volt/div}
+هر خانه \SI{5}{\volt} است و کوچک‌ترین جابه‌جایی مرکز صفحه یا کج بودن عکس چند دهم ولت خطا می‌دهد، برای همین این اختلاف
+ممکن است از خطای خواندن یا تنظیمات اسیلوسکوپ ناشی شده باشد؛ برای تعیین علت، اندازه‌گیری دقیق‌تری لازم است.
+
+مدل \lr{\texttt{7400}} در \lr{Proteus} دیجیتال است و خروجی آن همیشه صفر یا \SI{5}{\volt} ایدئال است، پس در شبیه‌سازی فقط عملکرد منطقی
+گیت دیده می‌شود (شکل~\ref{fig:a-proteus}).
+\fig[.45\linewidth]{a-proteus.jpg}{\src{Proteus} شبیه‌سازی بخش الف: ورودی \SI{2.86}{\volt}، خروجی صفر}{fig:a-proteus}
+
+% =====================================================================
+\section{بخش ب: اثر \lr{Fan-out}}
+\begin{task}
+«خروجی این گیت \lr{NAND} را به ده گیت مشابه وصل کنید سپس آزمایش مرحله قبل را تکرار کنید و مشخصه انتقالی را با رنگ دیگری
+بر روی مشخصه انتقالی رسم کنید.»
+\end{task}
+
+\subsection{روش}
+خروجی گیت آزمایش به یک ورودیِ ده گیت دیگر وصل شد: سه گیت باقی‌مانده‌ی $U_1$، چهار گیت $U_2$ و سه گیت $U_3$.
+ورودی دیگرِ این گیت‌ها با یک مقاومت \SI{1}{\kilo\ohm} به \SI{5}{\volt} رفت. بقیه‌ی مدار و تنظیمات اسیلوسکوپ مثل بخش الف بود.
+
+\begin{table}[H]\centering
+\begin{tabular}{@{}rll@{}}
+\toprule
+تراشه & پایه‌های وصل به خروجی (پایه‌ی ۳ از $U_1$) & پایه‌های وصل به مقاومت \\ \midrule
+$U_1$ & ۴، ۹، ۱۲ & ۵، ۱۰، ۱۳ \\
+$U_2$ & ۱، ۴، ۹، ۱۲ & ۲، ۵، ۱۰، ۱۳ \\
+$U_3$ & ۱، ۴، ۹ & ۲، ۵، ۱۰ \\ \bottomrule
+\end{tabular}
+\caption{سیم‌بندی گیت‌های بار (در هر سه تراشه پایه‌ی ۱۴ به \SI{5}{\volt} و پایه‌ی ۷ به زمین)}\label{tab:b-wiring}
+\end{table}
+
+\twofig[50mm]{b-fritzing.png}{\lr{Fritzing}}{b-board.jpg}{مدار بسته‌شده}
+       {\src{عکس} پین‌دیاگرام و مدار بخش ب}{fig:b-board}
+
+\subsection{نتایج}
+\begin{figure}[H]\centering
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{b-xy-06.jpg}\caption{}\end{subfigure}\hfill
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{b-xy-08.jpg}\caption{}\end{subfigure}\hfill
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{b-xy-12.jpg}\caption{}\end{subfigure}\hfill
+\begin{subfigure}[b]{.24\linewidth}\centering\includegraphics[width=\linewidth]{b-xy-11.jpg}\caption{}\end{subfigure}
+\caption{\src{اسیلوسکوپ، حالت \lr{\texttt{X}-\texttt{Y}}} مشخصه‌ی انتقالی با ده بار؛ در (ب) و (ج) کل مسیر نقطه روی صفحه مانده است}\label{fig:b-xy}
+\end{figure}
+
+مثل بخش الف، مشخصه از فریم‌های فیلم استخراج شد و در شکل~\ref{fig:b-vtc} با رنگ دیگر روی مشخصه‌ی بخش الف رسم شده است.
+
+\begin{figure}[H]
+\begin{ltrblock}
+\begin{tikzpicture}
+\begin{axis}[width=.62\linewidth,height=5cm,xmin=0,xmax=5,ymin=-0.5,ymax=5.5,grid=major,grid style={black!12},
+    xlabel={$V_i$ (V)},ylabel={$V_o$ (V)},tick label style={font=\small},xtick={0,1,...,5},ytick={0,1,...,5},
+    legend style={font=\small,at={(0.97,0.97)},anchor=north east}]
+  \addplot[thick,black] table[x=vi,y=vo]{figures/vtc-a.dat};
+  \addplot[thick,red!75!black,dashed] table[x=vi,y=vo]{figures/vtc-b.dat};
+  \legend{no load (part A), 10 gates (part B)}
+\end{axis}
+\end{tikzpicture}
+\end{ltrblock}
+\caption{مقایسه‌ی مشخصه‌ی انتقالی بدون بار و با ده بار}\label{fig:b-vtc}
+\end{figure}
+
+% =====================================================================
+\section{بخش پ: مقایسه}
+\begin{task}
+«مشخصه های انتقالی را مقایسه کنید و علت این تفاوت را بیان کنید. نوع تراشه مورد استفاده خود را نیز ثبت کنید.»
+\end{task}
+
+\begin{table}[H]\centering
+\begin{tabular}{@{}rcc@{}}
+\toprule
+ & بدون بار (الف) & ده بار (ب) \\ \midrule
+$V_{OH}$ & \SI{4.86}{\volt} & \SI{4.78}{\volt} \\
+$V_{OL}$ & حدود \SI{0}{\volt} & حدود \SI{-0.2}{\volt} \\
+ناحیه‌ی گذار ($V_i$) & \SI{2.1}{\volt} تا \SI{2.8}{\volt} & \SI{2.1}{\volt} تا \SI{3.3}{\volt} \\ \bottomrule
+\end{tabular}
+\caption{مقایسه‌ی دو مشخصه (دقت خواندن حدود $\pm\SI{0.3}{\volt}$)}\label{tab:compare}
+\end{table}
+
+\textbf{نوع تراشه.} تراشه‌های استفاده‌شده \lr{\texttt{SN74LS00N}} بودند (\lr{Low-power Schottky})، نه \lr{\texttt{7400}} استاندارد.
+هنگام آزمایش به استفاده از \lr{\texttt{7400}} استاندارد دقت نشد و دستیار آموزشی گفت هر دو تراشه قابل قبول‌اند؛ به همین دلیل
+اثر \lr{Fan-out} در این آزمایش دیده نشد و همین نتیجه گزارش شده است.
+
+\textbf{مقایسه.} دو مشخصه تقریباً روی هم افتادند: سطح یک فقط حدود \SI{0.1}{\volt} پایین آمد و ناحیه‌ی گذار کمی کشیده‌تر شد.
+سطح صفر در بخش ب کمی زیر صفر خوانده شد که از خطای خواندن (جابه‌جایی مرکز صفحه در عکس‌ها) است، نه از رفتار تراشه.
+پس اثر \lr{Fan-out} در این آزمایش خیلی کم دیده شد، برخلاف انتظار دستور کار که کاهش سطح خروجی را پیش‌بینی کرده بود~\cite{manual}.
+
+\textbf{علت.} وقتی خروجی یک است، هر ورودی کمی جریان از آن می‌کشد و این جریان از ترانزیستور و دیود بالایی طبقه‌ی خروجی
+می‌گذرد؛ با بار بیشتر افت ولتاژ روی آن‌ها بیشتر می‌شود و سطح یک پایین می‌آید. وقتی خروجی صفر است، هر ورودی به خروجی جریان
+می‌دهد و ترانزیستور پایینی باید جریان همه‌ی ورودی‌ها را به زمین ببرد؛ با جریان بیشتر، ولتاژ دو سر آن ($V_{CE(sat)}$) کمی بالا می‌رود.
+اما این اثرها در تراشه‌ی ما کوچک بودند، چون:
+\begin{itemize}
+  \item \lr{Fan-out} تراشه‌ی \lr{\texttt{74LS00}} برابر ۲۰ است، نه ۱۰. با ده بار، در بدترین حالت جریان بار برابر با نصف حد مجاز جریان خروجی است~\cite{ds-7400}.
+  \item جریان ورودی \lr{\texttt{74LS00}} در حالت صفر حداکثر \SI{0.4}{\milli\ampere} است (در \lr{\texttt{7400}}، \SI{1.6}{\milli\ampere})؛ پس ده ورودی
+        فقط \SI{4}{\milli\ampere} جریان می‌دهند، در حالی که خروجی تا \SI{8}{\milli\ampere} را تحمل می‌کند.
+  \item در حالت یک، جریان ده ورودی \lr{LS} حداکثر $10\times\SI{20}{\micro\ampere}=\SI{0.2}{\milli\ampere}$ است که برای افت محسوس کافی نیست.
+  \item با مقیاس \SI{5}{\volt/div}، تغییرهای کمتر از چند دهم ولت روی صفحه به‌سختی دیده می‌شوند.
+\end{itemize}
+برای دیدن اثر روشن‌تر، می‌توان از \lr{\texttt{7400}} استاندارد در محدوده‌ی مجاز یا مقیاس کوچک‌تر اسیلوسکوپ استفاده کرد. افزایش تعداد بار نباید از جریان مجاز خروجی مشخص‌شده در کاتالوگ عبور کند.
+
+% =====================================================================
+\section{نتیجه‌گیری}
+مشخصه‌ی انتقالی گیت \lr{NAND} بسته‌شده به‌صورت \lr{NOT} همان شکل مورد انتظار را داشت و در دو جهت چرخاندن پتانسیومتر
+یکسان بود. با وصل کردن ده بار، سطح خروجی فقط کمی تغییر کرد، چون تراشه‌ی استفاده‌شده \lr{\texttt{74LS00}} با \lr{Fan-out} برابر ۲۰ بود و
+ده بار برای آن بار سنگینی نیست.
+
+% =====================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{مراجع}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{manual} دستور کار آزمایشگاه مدار منطقی، دانشکده‌ی مهندسی کامپیوتر، دانشگاه صنعتی شریف، پاییز ۱۳۸۸.
+\bibitem{ds-7400} \lr{Texas Instruments, \textit{SNx400, SNx4LS00, and SNx4S00 Quadruple 2-Input Positive-NAND Gates}, Catalog SDLS025D.}
+\end{thebibliography}
+
+\input{\LabStyleDir checklist-report}
+\end{document}
