@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<WORKSPACE>
+ <FRAME activeWindow="0">
+  <PLACEMENT>01d9d0cb00030000fffffffffffffff70000078000000474000000760000002c000007090000046600000000020000000780000000000000001d0000077f00000473</PLACEMENT>
+  <WINDOW mode="00050a01" type="default" index="0" module="ISIS"/>
+ </FRAME>
+ <MODULE name="VSMDEBUG">
+  <PWI>
+   <POPUP pid="0" x="10" w="800" iid="-1" h="200" y="25" flags="00000082">
+    <PROPERTIES/>
+   </POPUP>
+   <POPUP pid="1" x="30" w="350" iid="-1" h="200" y="45" flags="000000b2">
+    <PROPERTIES/>
+   </POPUP>
+   <POPUP pid="2" x="50" w="800" iid="-1" h="200" y="65" flags="000000a2">
+    <PROPERTIES/>
+   </POPUP>
+  </PWI>
+ </MODULE>
+ <MODULE name="VSMEDIT">
+  <EDITOR/>
+ </MODULE>
+ <MODULE name="ARES">
+  <editor gridmode="2" zoom="10" flipped="0" snapidx="3" scale="10" gridminor="0" snaprange="0" snap="0" metric="0" orgmode="0" gridmajor="0" xcursor="0">
+   <centre x="0" y="0"/>
+   <origin x="0" y="0"/>
+   <world x2="15240000" y1="-12700000" y2="12700000" x1="-15240000"/>
+  </editor>
+ </MODULE>
+ <MODULE name="ISIS">
+  <editor gridmode="2" zoom="-1" flipped="0" snapidx="2" scale="238" gridminor="254000" snaprange="127000" snap="254000" metric="0" orgmode="0" gridmajor="2540000" xcursor="0">
+   <centre x="8890000" y="-7112000"/>
+   <origin x="0" y="0"/>
+   <world x2="12700000" y1="-8890000" y2="8890000" x1="-12700000"/>
+  </editor>
+ </MODULE>
+</WORKSPACE>
