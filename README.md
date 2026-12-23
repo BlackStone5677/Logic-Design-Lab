@@ -5,16 +5,20 @@ Sharif University of Technology • CE 40206 • Fall 2026
 
 [راهنمای فارسی](#fa) · [English guide](#en) · [Experiments](#experiments) · [Software](#software) · [References](#references)
 
-## Lab and circuit previews
+<a id="lab-and-circuit-previews"></a>
+
+## Report previews | نمونه صفحات گزارش
+
+Representative pages rendered directly from the published reports and pre-reports. Click a page to open its complete PDF.
 
 <table>
   <tr>
-    <td width="50%" align="center"><a href="Experiments/Experiment%2003/Report/figures/a-board.jpg"><img src="Experiments/Experiment%2003/Report/figures/a-board.jpg" alt="NE555 pulse generator wired on a real breadboard" width="100%"></a><br><b>Experiment 03</b> · Physical breadboard</td>
-    <td width="50%" align="center"><a href="Experiments/Experiment%2002/Report/figures/b-fritzing.png"><img src="Experiments/Experiment%2002/Report/figures/b-fritzing.png" alt="NAND fan-out breadboard wiring in Fritzing" width="100%"></a><br><b>Experiment 02</b> · Fritzing wiring</td>
+    <td width="50%" align="center"><a href="Experiments/Experiment%2002/Experiment%2002%20-%20Report.pdf"><img src=".github/report-previews/Experiment-02-Report-page-05.png" alt="Experimental measurements, oscilloscope screenshots and transfer curves" width="100%"></a><br><b>Experiment 02 · Report</b><br>Experimental measurements, oscilloscope screenshots and transfer curves · <a href="Experiments/Experiment%2002/Experiment%2002%20-%20Report.pdf">Full PDF</a></td>
+    <td width="50%" align="center"><a href="Experiments/Experiment%2003/Experiment%2003%20-%20Report.pdf"><img src=".github/report-previews/Experiment-03-Report-page-03.png" alt="Circuit diagram, component table and experiment procedure" width="100%"></a><br><b>Experiment 03 · Report</b><br>Circuit diagram, component table and experiment procedure · <a href="Experiments/Experiment%2003/Experiment%2003%20-%20Report.pdf">Full PDF</a></td>
   </tr>
   <tr>
-    <td align="center"><a href="Experiments/Experiment%2003/Pre-Report/figures/a-proteus.jpg"><img src="Experiments/Experiment%2003/Pre-Report/figures/a-proteus.jpg" alt="NE555 astable circuit in Proteus" width="100%"></a><br><b>Experiment 03</b> · Proteus schematic</td>
-    <td align="center"><a href="Experiments/Experiment%2010/Pre-Report/figures/logisim-main.png"><img src="Experiments/Experiment%2010/Pre-Report/figures/logisim-main.png" alt="Boolean computer control, memory and logic unit in Logisim" width="100%"></a><br><b>Experiment 10</b> · Logisim computer</td>
+    <td width="50%" align="center"><a href="Experiments/Experiment%2005/Experiment%2005%20-%20Report.pdf"><img src=".github/report-previews/Experiment-05-Report-page-08.png" alt="Proteus simulation, counter results and analysis" width="100%"></a><br><b>Experiment 05 · Report</b><br>Proteus simulation, counter results and analysis · <a href="Experiments/Experiment%2005/Experiment%2005%20-%20Report.pdf">Full PDF</a></td>
+    <td width="50%" align="center"><a href="Experiments/Experiment%2010/Experiment%2010%20-%20Pre-Report.pdf"><img src=".github/report-previews/Experiment-10-Pre-Report-page-06.png" alt="Boolean computer design explanation and Logisim overview" width="100%"></a><br><b>Experiment 10 · Pre-Report</b><br>Boolean computer design explanation and Logisim overview · <a href="Experiments/Experiment%2010/Experiment%2010%20-%20Pre-Report.pdf">Full PDF</a></td>
   </tr>
 </table>
 
